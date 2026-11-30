@@ -1,0 +1,37 @@
+# Allow social messaging link preview bots (WhatsApp, iMessage, Telegram, X)
+User-agent: WhatsApp
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+
+User-agent: Facebot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+
+User-agent: TelegramBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+
+# Prevent public search engines from indexing private wedding details & guest query links
+User-agent: *
+Disallow: /admin
+Disallow: /login
+Disallow: /api
+Disallow: /
