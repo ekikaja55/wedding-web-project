@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { COUPLE, EVENT, SITE } from '#lib/constants.ts';
 	import MonogramCrest from '#lib/components/icons/MonogramCrest.svelte';
 	import AudioFab from '#lib/components/public/AudioFab.svelte';
@@ -43,6 +44,12 @@
 
 	function handleCurtainOpened() {
 		curtainOpened = true;
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'instant' });
+			requestAnimationFrame(() => {
+				ScrollTrigger.refresh();
+			});
+		}
 	}
 </script>
 
@@ -81,11 +88,18 @@
 	onCurtainOpened={handleCurtainOpened}
 />
 
-<AudioFab bind:this={audioController} />
-<FloatingNav isAdmin={data.isAdmin} />
-<BackToTopFab />
+<div
+	class={curtainOpened
+		? 'visible opacity-100 transition-opacity duration-500'
+		: 'pointer-events-none invisible opacity-0'}
+>
+	<AudioFab bind:this={audioController} />
+	<FloatingNav isAdmin={data.isAdmin} />
+	<BackToTopFab />
+</div>
 
-<main class="relative min-h-dvh w-full overflow-hidden">
+<div class={!curtainOpened ? 'h-dvh overflow-hidden' : ''}>
+	<main class="relative min-h-dvh w-full overflow-hidden">
 	<!-- Continuous 2D Multi-Strand SVG Bezier Spline Ribbon Driven by GSAP ScrollTrigger -->
 	<ScrollRibbon />
 
@@ -130,3 +144,4 @@
 		</p>
 	</div>
 </footer>
+</div>

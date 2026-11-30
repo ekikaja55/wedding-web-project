@@ -259,7 +259,7 @@
 	<div
 		bind:this={watermarkEl}
 		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[8rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
+		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[5.5rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>

@@ -1,10 +1,11 @@
+import { fail } from '@sveltejs/kit';
 import { count, desc } from 'drizzle-orm';
 import { dev } from '$app/env';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
-import { getVisitStats } from '#lib/server/redis.ts';
+import { getVisitStats, resetVisitStats } from '#lib/server/redis.ts';
 import { createLogger } from '#lib/utils/logger.ts';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 const log = createLogger('admin:overview');
 
@@ -44,4 +45,17 @@ export const load: PageServerLoad = async () => {
 		totalComments: commentStats.totalComments,
 		latestComments: commentStats.latestComments
 	};
+};
+
+export const actions: Actions = {
+	resetVisits: async ({ locals }) => {
+		if (!locals.user) {
+			return fail(401, { error: 'Akses ditolak.' });
+		}
+		const ok = await resetVisitStats();
+		if (!ok) {
+			return fail(500, { error: 'Gagal mereset statistik kunjungan di Redis.' });
+		}
+		return { resetSuccess: true };
+	}
 };

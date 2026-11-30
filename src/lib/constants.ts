@@ -51,7 +51,7 @@ export const NUPTIAL_PRAYER = {
 
 export const GIFT = {
 	intro:
-		'Tanpa mengurangi rasa hormat, bagi Anda yang ingin memberikan tanda kasih, dapat menyalurkannya melalui rekening berikut.',
+		'Tanpa mengurangi rasa hormat, bagi Anda yang ingin memberikan hadiah pernikahan, dapat menyalurkannya melalui rekening berikut.',
 	bank: 'BCA',
 	accountNumber: '0403533359',
 	accountHolder: 'Alkindi Abdillah Kahfi'

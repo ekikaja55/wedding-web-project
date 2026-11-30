@@ -161,7 +161,7 @@
 	<div
 		bind:this={watermarkEl}
 		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[8rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
+		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[5.5rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>
@@ -181,7 +181,7 @@
 					class="mt-3 overflow-hidden font-display-title text-3xl font-semibold text-ink-primary sm:text-4xl lg:text-[2.65rem]"
 				>
 					<span bind:this={headingMaskEl} class="block">
-						Tanda Kasih
+						Hadiah Pernikahan
 					</span>
 				</h2>
 			</div>
@@ -219,7 +219,7 @@
 						class="mt-6 inline-flex min-h-12 items-center justify-center gap-2.5 border border-ink-brand bg-surface px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-ink-brand uppercase transition-colors hover:bg-ink-brand hover:text-surface"
 					>
 						<Icon name="bank" size={18} />
-						<span>{isExpanded ? 'Sembunyikan Detail Rekening' : 'Lihat Rekening Tanda Kasih'}</span>
+						<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
 						<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={16} />
 					</button>
 

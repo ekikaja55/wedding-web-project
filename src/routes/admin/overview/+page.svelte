@@ -4,12 +4,15 @@
 	 * Explicitly displays whether visit recording is paused in development mode (`dev === true`)
 	 * or active in hosted production (`!dev`).
 	 */
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { SITE } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
+	import { toast } from '#lib/stores/toast.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let isResetting = $state(false);
 
 	function formatDateTime(ts: number | string): string {
 		try {
@@ -43,7 +46,7 @@
 			</h1>
 		</div>
 
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			<span
 				data-testid="analytics-mode-badge"
 				class="inline-flex items-center gap-2 border px-3 py-1.5 font-mono-tabular text-xs font-medium tracking-wider uppercase {data.isDevMode
@@ -60,6 +63,41 @@
 						: 'Production: Tracking Kunjungan Aktif'}
 				</span>
 			</span>
+
+			<form
+				method="POST"
+				action="?/resetVisits"
+				use:enhance={({ cancel }) => {
+					if (
+						!window.confirm(
+							'Reset seluruh statistik kunjungan (Total Kunjungan, Pengunjung Unik, dan Riwayat Kunjungan Tamu) menjadi 0?'
+						)
+					) {
+						cancel();
+						return;
+					}
+					isResetting = true;
+					return async ({ result, update }) => {
+						isResetting = false;
+						if (result.type === 'success') {
+							toast.success('Statistik kunjungan berhasil di-reset ke 0.');
+						} else {
+							toast.error('Gagal mereset statistik kunjungan.');
+						}
+						await update();
+					};
+				}}
+			>
+				<button
+					type="submit"
+					disabled={isResetting}
+					data-testid="reset-visit-stats-btn"
+					class="inline-flex min-h-9 items-center gap-1.5 border border-status-error/55 bg-surface px-3 py-1.5 font-mono-tabular text-xs font-medium tracking-wider text-status-error uppercase transition-colors hover:bg-status-error hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+				>
+					<Icon name="trash" size={14} />
+					<span>{isResetting ? 'Mereset...' : 'Reset Kunjungan'}</span>
+				</button>
+			</form>
 		</div>
 	</div>
 

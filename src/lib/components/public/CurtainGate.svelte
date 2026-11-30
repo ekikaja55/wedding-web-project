@@ -31,16 +31,27 @@
 	let artworkBackdropEl = $state<HTMLElement | null>(null);
 	let ticketContentEl = $state<HTMLElement | null>(null);
 
-	// Lock body scroll while the curtain overlay covers the viewport
+	// Lock html + body scroll while the curtain overlay covers the viewport
 	$effect(() => {
 		if (typeof document === 'undefined') return;
+		const html = document.documentElement;
+		const body = document.body;
 		if (!isDismissed) {
-			document.body.style.overflow = 'hidden';
+			html.style.overflow = 'hidden';
+			html.style.overscrollBehavior = 'none';
+			body.style.overflow = 'hidden';
+			body.style.overscrollBehavior = 'none';
 		} else {
-			document.body.style.overflow = '';
+			html.style.overflow = '';
+			html.style.overscrollBehavior = '';
+			body.style.overflow = '';
+			body.style.overscrollBehavior = '';
 		}
 		return () => {
-			document.body.style.overflow = '';
+			html.style.overflow = '';
+			html.style.overscrollBehavior = '';
+			body.style.overflow = '';
+			body.style.overscrollBehavior = '';
 		};
 	});
 
@@ -212,7 +223,7 @@
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="curtain-couple-title"
-		class="fixed inset-0 z-50 h-dvh w-screen overflow-hidden select-none"
+		class="fixed inset-0 z-50 h-dvh w-screen touch-none overflow-hidden overscroll-none select-none"
 	>
 		<!-- Secondary Terracotta / Powder Petal Under-Curtain Layer (Staggered Lift Follow) -->
 		<div
@@ -267,13 +278,13 @@
 			<!-- Top Curtain Header Bar -->
 			<div
 				data-curtain-line
-				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between border-b border-ink-brand/40 bg-surface/50 px-3 py-2 backdrop-blur-[2px]"
+				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-b border-ink-brand/40 bg-surface/50 px-2.5 py-2 backdrop-blur-[2px] sm:px-3"
 			>
-				<span class="font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px]">
-					THE WEDDING INVITATION
+				<span class="font-mono-tabular text-[10px] font-bold tracking-[0.14em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em]">
+					THE INVITATION
 				</span>
-				<span class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-primary uppercase sm:text-[13px]">
-					13 . 12 . 2026 / BALI
+				<span class="font-mono-tabular text-[10px] font-bold tracking-[0.12em] whitespace-nowrap text-ink-primary uppercase sm:text-[13px] sm:tracking-[0.2em]">
+					13.12.2026 / BALI
 				</span>
 			</div>
 
@@ -392,12 +403,6 @@
 						{displayGuest}
 					</p>
 
-					<div class="mx-auto my-2.5 h-0.5 w-16 bg-accent-cinnamon" aria-hidden="true"></div>
-
-					<p class="text-sm leading-relaxed font-semibold text-ink-primary sm:text-base">
-						Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir dan memberikan doa restu pada hari bahagia kami.
-					</p>
-
 					<!-- Stage A (Splash Preloader Progress) vs Stage B (Lihat Undangan Button) -->
 					<div class="mt-4 sm:mt-5">
 						{#if !isReady}
@@ -442,12 +447,12 @@
 			<!-- Bottom Curtain Rail Indicator -->
 			<div
 				data-curtain-line
-				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between border-t border-ink-brand/40 bg-surface/50 px-3 py-2 backdrop-blur-[2px]"
+				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-t border-ink-brand/40 bg-surface/50 px-2.5 py-2 backdrop-blur-[2px] sm:px-3"
 			>
-				<span class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-primary uppercase">
+				<span class="font-mono-tabular text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap text-ink-primary uppercase sm:text-xs sm:tracking-[0.18em]">
 					{COUPLE.groom.nickname} &amp; {COUPLE.bride.nickname} / DENPASAR, BALI
 				</span>
-				<span class="font-mono-tabular text-xs font-bold tracking-[0.18em] text-ink-brand uppercase">
+				<span class="font-mono-tabular text-[10px] font-bold tracking-[0.12em] whitespace-nowrap text-ink-brand uppercase sm:text-xs sm:tracking-[0.18em]">
 					{isReady ? 'Siap Dibuka' : 'Memuat Aset...'}
 				</span>
 			</div>

@@ -27,7 +27,7 @@
 		{ id: 'event', href: '#event', label: 'Waktu Acara', icon: 'calendar' },
 		{ id: 'location', href: '#location', label: 'Lokasi', icon: 'map-location' },
 		{ id: 'wishes', href: '#wishes', label: 'Doa & Ucapan', icon: 'chat' },
-		{ id: 'gift', href: '#gift', label: 'Tanda Kasih', icon: 'present' }
+		{ id: 'gift', href: '#gift', label: 'Hadiah Pernikahan', icon: 'present' }
 	];
 
 	let activeSection = $state('hero');

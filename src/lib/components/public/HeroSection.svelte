@@ -24,7 +24,6 @@
 	const displayGuest = $derived(guestName ?? 'Tamu Undangan');
 
 	let sectionEl = $state<HTMLElement | null>(null);
-	let watermarkEl = $state<HTMLElement | null>(null);
 	let guestPlaqueEl = $state<HTMLElement | null>(null);
 	let hasAnimatedEntrance = $state(false);
 	let isLit = $state(true);
@@ -95,23 +94,6 @@
 				}
 			});
 
-			if (watermarkEl) {
-				gsap.fromTo(
-					watermarkEl,
-					{ yPercent: 6 },
-					{
-						yPercent: -30,
-						ease: 'none',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top top',
-							end: 'bottom top',
-							scrub: 0.6
-						}
-					}
-				);
-			}
-
 			if (guestPlaqueEl) {
 				gsap.fromTo(
 					guestPlaqueEl,
@@ -165,58 +147,44 @@
 	bind:this={sectionEl}
 	id="hero"
 	aria-labelledby="hero-heading"
-	class="relative z-10 flex min-h-dvh w-full flex-col justify-between overflow-hidden border-b border-ink-brand/30 px-4 pt-6 pb-14 sm:px-8 sm:pt-8 sm:pb-16 lg:px-14"
+	class="relative z-10 flex min-h-dvh w-full flex-col justify-between overflow-hidden border-b border-ink-brand/30 px-4 pt-18 pb-14 sm:px-8 sm:pt-8 sm:pb-16 lg:px-14"
 >
-	<!-- Scroll-Ribbon Activated Soft Watermark Numeral (00) -->
-	<div
-		bind:this={watermarkEl}
-		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-14 right-4 z-0 font-display-title text-[8.5rem] leading-none font-normal select-none sm:text-[13rem] lg:right-12 lg:text-[17.5rem] {isLit
-			? 'is-lit'
-			: ''}"
-	>
-		00
-	</div>
-
 	<!-- Top Architectural Index Bar -->
 	<div
 		data-hero-line
-		class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-ink-brand/30 pb-4 pr-32 sm:pr-44"
+		class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 border-b border-ink-brand/30 pb-3.5 sm:pr-44 sm:pb-4"
 	>
 		<div class="flex items-center gap-3">
-			<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
+			<span class="arch-section-pill font-mono-tabular text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em] {isLit ? 'is-lit' : ''}">
 				<span class="arch-section-dot" aria-hidden="true"></span>
-				<span>00 / THE INVITATION</span>
+				<span>THE INVITATION</span>
 			</span>
 			<span class="hidden h-px w-8 bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
 			<span class="hidden font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-primary uppercase sm:inline sm:text-[13px]">
 				{EVENT.venue.city}
 			</span>
 		</div>
-		<span class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-sage uppercase sm:text-sm">
+		<span class="font-mono-tabular text-xs font-bold tracking-[0.16em] whitespace-nowrap text-ink-sage uppercase sm:text-sm sm:tracking-[0.2em]">
 			13 . 12 . 2026
 		</span>
 	</div>
 
 	<!-- Main Center Stage: Full 12-Column Monumental Couple Name Poster + Plinth Grid -->
 	<div class="relative z-10 mx-auto my-auto w-full max-w-6xl py-8 lg:py-11">
-		<!-- Top Eyebrow & Blessing -->
+		<!-- Top Blessing & Eyebrow (Swapped: Blessing first, then THE WEDDING OF matching Hero Title) -->
 		<div class="flex flex-col items-start">
-			<div
-				data-hero-reveal
-				class="mb-3.5 inline-flex items-center gap-2.5 border border-ink-brand/45 bg-surface px-4 py-1.5 shadow-2xs"
-			>
-				<span class="h-2 w-2 bg-ink-brand" aria-hidden="true"></span>
-				<span class="font-mono-tabular text-xs font-bold tracking-[0.24em] text-ink-brand uppercase sm:text-sm">
-					THE WEDDING OF
-				</span>
-			</div>
-
 			<p
 				data-hero-reveal
 				class="font-editorial-italic text-2xl leading-snug font-semibold text-ink-secondary sm:text-3xl lg:text-[2rem]"
 			>
 				Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
+			</p>
+
+			<p
+				data-hero-reveal
+				class="mt-3.5 font-display-title text-sm font-bold tracking-[0.24em] text-ink-brand uppercase sm:mt-4 sm:text-base lg:text-lg"
+			>
+				THE WEDDING OF
 			</p>
 		</div>
 
@@ -404,22 +372,5 @@
 				</article>
 			</div>
 		</div>
-	</div>
-
-	<!-- Bottom Architectural Footnote -->
-	<div
-		data-hero-line
-		class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between border-t border-ink-brand/30 pt-4 text-xs font-medium text-ink-secondary sm:text-[13px]"
-	>
-		<span class="font-mono-tabular font-semibold tracking-[0.18em] text-ink-primary uppercase">
-			{COUPLE.groom.nickname} &amp; {COUPLE.bride.nickname} / BALI
-		</span>
-		<a
-			href="#couple"
-			class="inline-flex min-h-11 items-center gap-1.5 font-mono-tabular text-xs font-bold tracking-[0.18em] text-ink-brand uppercase transition-colors hover:text-ink-primary"
-		>
-			<span>Gulir ke Bawah</span>
-			<Icon name="arrow-down" size={15} />
-		</a>
 	</div>
 </section>

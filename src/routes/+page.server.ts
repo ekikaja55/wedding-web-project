@@ -9,7 +9,58 @@ import type { PageServerLoad } from './$types';
 
 const log = createLogger('page:public');
 
-export const load: PageServerLoad = async ({ url, locals, getClientAddress }) => {
+const BOT_OR_PREVIEW_UA_REGEX =
+	/bot|crawl|spider|slurp|vercel|headless|lighthouse|whatsapp|telegram|facebookexternalhit|facebot|twitterbot|discordbot|slackbot|linkedinbot|embedly|preview|curl|wget|python|axios|node-fetch|undici/i;
+
+function isHumanDocumentNavigation(request: Request, isDataRequest: boolean): boolean {
+	if (isDataRequest || request.method !== 'GET') return false;
+
+	const headers = request.headers;
+	const purpose = (
+		headers.get('sec-purpose') ??
+		headers.get('purpose') ??
+		headers.get('x-purpose') ??
+		headers.get('x-moz') ??
+		''
+	).toLowerCase();
+	if (
+		purpose.includes('prefetch') ||
+		purpose.includes('preview') ||
+		purpose.includes('prerender')
+	) {
+		return false;
+	}
+
+	const secFetchMode = headers.get('sec-fetch-mode');
+	if (secFetchMode && secFetchMode !== 'navigate') {
+		return false;
+	}
+
+	const secFetchDest = headers.get('sec-fetch-dest');
+	if (secFetchDest && secFetchDest !== 'document') {
+		return false;
+	}
+
+	const accept = headers.get('accept') ?? '';
+	if (!accept.includes('text/html')) {
+		return false;
+	}
+
+	const userAgent = headers.get('user-agent') ?? '';
+	if (!userAgent || BOT_OR_PREVIEW_UA_REGEX.test(userAgent)) {
+		return false;
+	}
+
+	return true;
+}
+
+export const load: PageServerLoad = async ({
+	request,
+	isDataRequest,
+	url,
+	locals,
+	getClientAddress
+}) => {
 	let clientIp = '127.0.0.1';
 	try {
 		clientIp = getClientAddress();
@@ -19,8 +70,10 @@ export const load: PageServerLoad = async ({ url, locals, getClientAddress }) =>
 
 	const guestName = parseGuestName(url);
 
-	// Fire-and-forget production visit tracking (no-op in dev mode)
-	void recordProductionVisit(clientIp, guestName);
+	// Fire-and-forget production visit tracking for real human document navigations only
+	if (isHumanDocumentNavigation(request, isDataRequest)) {
+		void recordProductionVisit(clientIp, guestName);
+	}
 
 	const [lockStatus, commentsResult] = await Promise.all([
 		getCommentLockStatus(clientIp),

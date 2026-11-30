@@ -221,7 +221,7 @@
 	<div
 		bind:this={watermarkEl}
 		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[8rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
+		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[5.5rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>
@@ -295,7 +295,7 @@
 			>
 				<div class="flex items-center justify-between border-b border-ink-brand/25 pb-4">
 					<span class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-[13px]">
-						THE GROOM / MEMPELAI PRIA
+						MEMPELAI PRIA
 					</span>
 					<span class="font-display-title text-2xl font-semibold text-ink-brand">
 						{COUPLE.groom.initial}
@@ -321,20 +321,20 @@
 				</div>
 			</article>
 
-			<!-- Center Architectural Axis Connector (Cols 6-7) -->
+			<!-- Center Architectural Axis Connector (Cols 6-7, Exact Midpoint on Mobile) -->
 			<div
 				bind:this={axisConnectorEl}
-				class="relative flex flex-col items-center justify-center py-2 lg:col-span-2 lg:py-0"
+				class="relative flex flex-col items-center justify-center pt-1.5 lg:col-span-2 lg:pt-0"
 				aria-hidden="true"
 			>
-				<div class="hidden h-full w-px bg-ink-brand/35 lg:block"></div>
+				<div class="h-5 w-px bg-ink-brand/35 lg:h-full"></div>
 				<div class="relative z-10 flex h-16 w-16 items-center justify-center border-2 border-ink-brand bg-surface font-editorial-italic text-3xl font-semibold text-ink-brand shadow-xs">
 					&amp;
 				</div>
-				<div class="mt-2 text-accent-cinnamon/65">
+				<div class="mt-2 hidden text-accent-cinnamon/65 lg:block">
 					<BotanicalArt variant="rose-boutonniere" size={82} />
 				</div>
-				<div class="hidden h-full w-px bg-ink-brand/35 lg:block"></div>
+				<div class="h-5 w-px bg-ink-brand/35 lg:h-full"></div>
 			</div>
 
 			<!-- Bride Card (Cols 8-12, staggered vertically on desktop) -->
@@ -346,7 +346,7 @@
 			>
 				<div class="flex items-center justify-between border-b border-ink-brand/25 pb-4">
 					<span class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-[13px]">
-						THE BRIDE / MEMPELAI WANITA
+						MEMPELAI WANITA
 					</span>
 					<span class="font-display-title text-2xl font-semibold text-ink-brand">
 						{COUPLE.bride.initial}

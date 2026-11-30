@@ -112,6 +112,7 @@ const VISIT_TOTAL_KEY = 'visits:total';
 const VISIT_UNIQUE_KEY = 'visits:unique';
 const VISIT_RECENT_KEY = 'visits:recent';
 const VISIT_RECENT_MAX = 50;
+const VISIT_DEDUP_TTL_SECONDS = 300;
 
 export interface VisitEntry {
 	guest: string | null;
@@ -124,18 +125,74 @@ export interface VisitStats {
 	recent: VisitEntry[];
 }
 
-/** Records a page visit. Never runs in dev mode. */
+function parseVisitEntries(raw: (VisitEntry | string)[]): VisitEntry[] {
+	const parsed: VisitEntry[] = [];
+	for (const item of raw) {
+		try {
+			const entry = typeof item === 'string' ? (JSON.parse(item) as VisitEntry) : item;
+			if (entry && typeof entry.at === 'number') {
+				parsed.push({ guest: entry.guest ?? null, at: entry.at });
+			}
+		} catch {
+			// Skip malformed entry
+		}
+	}
+	return parsed;
+}
+
+function deduplicateRecentVisits(entries: VisitEntry[]): VisitEntry[] {
+	const seenGuests = new Set<string>();
+	const result: VisitEntry[] = [];
+	for (const entry of entries) {
+		const normalized = entry.guest?.trim().toLowerCase();
+		if (normalized) {
+			if (seenGuests.has(normalized)) continue;
+			seenGuests.add(normalized);
+		}
+		result.push(entry);
+	}
+	return result;
+}
+
+/** Records a page visit with atomic cooldown and guest deduplication. Never runs in dev mode. */
 export async function recordProductionVisit(ip: string, guestName: string | null): Promise<void> {
 	if (dev) return;
 	const redis = getRedis();
 	if (!redis) return;
 	try {
+		const normalizedGuest = guestName ? guestName.trim().toLowerCase() : null;
+		const dedupKey = normalizedGuest
+			? `visits:dedup:guest:${normalizedGuest}`
+			: `visits:dedup:ip:${ip}`;
+
+		const acquired = await redis.set(dedupKey, '1', {
+			nx: true,
+			ex: VISIT_DEDUP_TTL_SECONDS
+		});
+		if (!acquired) return;
+
 		const entry: VisitEntry = { guest: guestName, at: Date.now() };
+		const existingRaw = await redis.lrange<VisitEntry | string>(
+			VISIT_RECENT_KEY,
+			0,
+			VISIT_RECENT_MAX - 1
+		);
+		const existing = parseVisitEntries(existingRaw);
+		const updatedRecent = deduplicateRecentVisits([entry, ...existing]).slice(
+			0,
+			VISIT_RECENT_MAX
+		);
+
 		const pipeline = redis.pipeline();
 		pipeline.incr(VISIT_TOTAL_KEY);
 		pipeline.pfadd(VISIT_UNIQUE_KEY, ip);
-		pipeline.lpush(VISIT_RECENT_KEY, JSON.stringify(entry));
-		pipeline.ltrim(VISIT_RECENT_KEY, 0, VISIT_RECENT_MAX - 1);
+		pipeline.del(VISIT_RECENT_KEY);
+		if (updatedRecent.length > 0) {
+			pipeline.rpush(
+				VISIT_RECENT_KEY,
+				...updatedRecent.map((item) => JSON.stringify(item))
+			);
+		}
 		await pipeline.exec();
 	} catch (error) {
 		log.error('recordProductionVisit failed', error);
@@ -155,12 +212,22 @@ export async function getVisitStats(): Promise<VisitStats> {
 		return {
 			total: Number(total ?? 0),
 			unique,
-			recent: recent.map((item) =>
-				typeof item === 'string' ? (JSON.parse(item) as VisitEntry) : item
-			)
+			recent: deduplicateRecentVisits(parseVisitEntries(recent))
 		};
 	} catch (error) {
 		log.error('getVisitStats failed', error);
 		return empty;
+	}
+}
+
+export async function resetVisitStats(): Promise<boolean> {
+	const redis = getRedis();
+	if (!redis) return false;
+	try {
+		await redis.del(VISIT_TOTAL_KEY, VISIT_UNIQUE_KEY, VISIT_RECENT_KEY);
+		return true;
+	} catch (error) {
+		log.error('resetVisitStats failed', error);
+		return false;
 	}
 }
