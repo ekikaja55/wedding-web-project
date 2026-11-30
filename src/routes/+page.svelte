@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { COUPLE, EVENT, SITE } from '#lib/constants.ts';
 	import MonogramCrest from '#lib/components/icons/MonogramCrest.svelte';
 	import AudioFab from '#lib/components/public/AudioFab.svelte';
@@ -47,7 +46,7 @@
 		if (typeof window !== 'undefined') {
 			window.scrollTo({ top: 0, behavior: 'instant' });
 			requestAnimationFrame(() => {
-				ScrollTrigger.refresh();
+				window.dispatchEvent(new Event('resize'));
 			});
 		}
 	}
