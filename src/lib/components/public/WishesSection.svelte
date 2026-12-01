@@ -324,14 +324,19 @@
 			</div>
 		</div>
 
-		<!-- Guestbook Action Toolbar (Aligned with Architectural "THE INVITATION" Index Bar) -->
-		<div class="mt-12 flex flex-col justify-between gap-4 border-t border-b border-ink-brand/30 py-4 sm:flex-row sm:items-center sm:py-5">
-			<div class="flex flex-wrap items-center gap-3">
-				<span class="arch-section-pill font-mono-tabular text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em] {isLit ? 'is-lit' : ''}">
-					<span>{totalCount} UCAPAN TERSIMPAN</span>
-				</span>
-				<span class="hidden h-px w-8 bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
-				<p class="font-editorial-italic text-lg font-semibold text-ink-secondary sm:text-xl">
+		<!-- Unified Guestbook Action Toolbar Container -->
+		<div class="arch-card arch-card-offset mt-12 flex flex-col justify-between gap-5 border-ink-brand/40 bg-surface p-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-6">
+			<div class="border-l-2 border-ink-brand pl-4">
+				<div class="flex flex-wrap items-baseline gap-2.5">
+					<span class="font-display-title text-lg leading-none font-bold text-ink-brand sm:text-xl">
+						{totalCount}
+					</span>
+					<span class="font-mono-tabular text-[11px] font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-xs">
+						Ucapan Tersimpan
+					</span>
+					<span class="hidden h-px w-8 self-center bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
+				</div>
+				<p class="mt-1 font-editorial-italic text-xl leading-snug font-semibold text-ink-primary sm:text-2xl">
 					Bagikan kebahagiaan dan doa terbaik Anda
 				</p>
 			</div>
@@ -340,7 +345,7 @@
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
+				class="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary sm:w-auto"
 			>
 				<Icon name="comment-plus" size={19} />
 				<span>Konfirmasi Kehadiran &amp; Ucapan</span>

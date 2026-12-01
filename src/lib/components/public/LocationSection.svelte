@@ -206,24 +206,24 @@
 						{EVENT.venue.address}
 					</p>
 
-					<div class="mt-6 space-y-3.5 border-t border-ink-brand/25 pt-5 text-sm text-ink-secondary">
-						<div class="flex items-center justify-between gap-2">
-							<span class="font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase">
+					<div class="mt-6 divide-y divide-ink-brand/20 border-t border-ink-brand/25 pt-2 text-[13px] text-ink-secondary sm:text-sm">
+						<div class="grid grid-cols-[7.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-3 sm:grid-cols-[9.25rem_minmax(0,1fr)]">
+							<span class="font-mono-tabular text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-ink-brand uppercase sm:text-xs sm:tracking-[0.16em]">
 								Kecamatan
 							</span>
-							<span class="font-semibold text-ink-primary">Denpasar Barat</span>
+							<span class="text-right leading-snug font-semibold text-ink-primary">Denpasar Barat</span>
 						</div>
-						<div class="flex items-center justify-between gap-2">
-							<span class="font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase">
+						<div class="grid grid-cols-[7.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-3 sm:grid-cols-[9.25rem_minmax(0,1fr)]">
+							<span class="font-mono-tabular text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-ink-brand uppercase sm:text-xs sm:tracking-[0.16em]">
 								Kota / Provinsi
 							</span>
-							<span class="font-semibold text-ink-primary">Kota Denpasar, Bali 80113</span>
+							<span class="text-right leading-snug font-semibold text-ink-primary">Kota Denpasar, Bali 80113</span>
 						</div>
-						<div class="flex items-center justify-between gap-2">
-							<span class="font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase">
+						<div class="grid grid-cols-[7.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-3 sm:grid-cols-[9.25rem_minmax(0,1fr)]">
+							<span class="font-mono-tabular text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-ink-brand uppercase sm:text-xs sm:tracking-[0.16em]">
 								Waktu Mulai
 							</span>
-							<span class="font-mono-tabular font-semibold text-ink-brand">09:00 WITA</span>
+							<span class="text-right leading-snug font-mono-tabular font-semibold text-ink-brand">09:00 WITA</span>
 						</div>
 					</div>
 				</div>
@@ -249,11 +249,11 @@
 				bind:this={mapCardEl}
 				class="arch-card relative flex flex-col overflow-hidden border-ink-brand/35 p-3.5 sm:p-5 lg:col-span-7"
 			>
-				<div class="mb-3 flex items-center justify-between border-b border-ink-brand/25 px-1 pb-2.5">
-					<span class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-[13px]">
+				<div class="mb-3 flex items-center justify-between gap-2 border-b border-ink-brand/25 px-1 pb-2.5">
+					<span class="min-w-0 font-mono-tabular text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.2em]">
 						INTERACTIVE MAP PREVIEW
 					</span>
-					<span class="font-mono-tabular text-xs font-semibold text-ink-sage">
+					<span class="shrink-0 font-mono-tabular text-[11px] font-semibold whitespace-nowrap text-ink-sage sm:text-xs">
 						80113 / BALI
 					</span>
 				</div>
