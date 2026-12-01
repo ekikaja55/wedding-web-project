@@ -8,6 +8,7 @@
 	import { gsap } from 'gsap';
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
+	import { liteMode, prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -57,8 +58,7 @@
 	// Grand Curtain Mount Entrance Choreography (Split-Mask Names + Artwork Zoom-Out)
 	$effect(() => {
 		if (typeof window === 'undefined' || !primaryCurtainEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) return;
+		if (liteMode.active || prefersReducedMotion()) return;
 
 		const ctx = gsap.context(() => {
 			const maskNames = primaryCurtainEl?.querySelectorAll('[data-curtain-mask-name]');
@@ -153,9 +153,7 @@
 		// 1. Trigger audio immediately inside the synchronous user click gesture
 		onStartAudio();
 
-		const prefersReduced =
-			typeof window !== 'undefined' &&
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const prefersReduced = prefersReducedMotion();
 
 		if (prefersReduced || !primaryCurtainEl || !underCurtainEl || !ticketContentEl) {
 			isDismissed = true;
@@ -163,9 +161,28 @@
 			return;
 		}
 
-		// 2. Multi-Layer Architectural Curtain Lift with Inner Artwork Counter-Parallax
+		if (liteMode.active && rootOverlayEl) {
+			onCurtainOpened();
+			gsap.to(rootOverlayEl, {
+				opacity: 0,
+				duration: 0.28,
+				ease: 'power2.out',
+				force3D: true,
+				onComplete: () => {
+					isDismissed = true;
+				}
+			});
+			return;
+		}
+
+		// 2. Multi-Layer Architectural Curtain Lift (GPU-composited transform)
+		primaryCurtainEl.style.willChange = 'transform';
+		underCurtainEl.style.willChange = 'transform';
+
 		const tl = gsap.timeline({
 			onComplete: () => {
+				if (primaryCurtainEl) primaryCurtainEl.style.willChange = '';
+				if (underCurtainEl) underCurtainEl.style.willChange = '';
 				isDismissed = true;
 			}
 		});
@@ -175,7 +192,8 @@
 			opacity: 0,
 			scale: 0.97,
 			duration: 0.36,
-			ease: 'power2.in'
+			ease: 'power2.in',
+			force3D: true
 		})
 			.to(
 				primaryCurtainEl,
@@ -183,6 +201,7 @@
 					yPercent: -102,
 					duration: 1.14,
 					ease: 'power4.inOut',
+					force3D: true,
 					onStart: () => {
 						// Trigger hero entrance choreography right as the curtain reveals it
 						setTimeout(() => onCurtainOpened(), 300);
@@ -195,7 +214,8 @@
 				{
 					yPercent: -102,
 					duration: 1.1,
-					ease: 'power4.inOut'
+					ease: 'power4.inOut',
+					force3D: true
 				},
 				'<0.09'
 			);
@@ -207,7 +227,8 @@
 					yPercent: 22,
 					scale: 1.07,
 					duration: 1.14,
-					ease: 'power4.inOut'
+					ease: 'power4.inOut',
+					force3D: true
 				},
 				'<'
 			);
@@ -257,32 +278,18 @@
 						alt=""
 						fetchpriority="high"
 						decoding="async"
-						class="h-full w-full scale-[1.01] object-cover object-center opacity-54 blur-[0.45px] contrast-[0.95] sepia-[0.1] mix-blend-multiply sm:opacity-58"
+						class="h-full w-full scale-[1.01] object-cover object-center {liteMode.active
+							? 'opacity-36'
+							: 'opacity-54 mix-blend-multiply sm:opacity-58'}"
 					/>
 				</picture>
 
 				<!-- Soft Warm Linen Veil so background artwork feels muted ("saru") and classic -->
 				<div
 					class="absolute inset-0"
-					style="background: radial-gradient(circle at 50% 48%, rgba(250, 246, 240, 0.46) 0%, rgba(244, 236, 226, 0.32) 55%, rgba(244, 236, 226, 0.22) 100%);"
+					style="background: radial-gradient(circle at 50% 48%, rgba(250, 246, 240, 0.56) 0%, rgba(244, 236, 226, 0.42) 55%, rgba(244, 236, 226, 0.30) 100%);"
 				></div>
 
-				<!-- Soft Classic Film Grain Texture (SVG Fractal Noise + Fine Halftone Grain) -->
-				<svg
-					class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22] mix-blend-multiply"
-					xmlns="http://www.w3.org/2000/svg"
-				>
-					<filter id="curtain-classic-film-noise">
-						<feTurbulence
-							type="fractalNoise"
-							baseFrequency="0.8"
-							numOctaves="3"
-							stitchTiles="stitch"
-						/>
-						<feColorMatrix type="saturate" values="0" />
-					</filter>
-					<rect width="100%" height="100%" filter="url(#curtain-classic-film-noise)" />
-				</svg>
 				<div class="classic-film-grain pointer-events-none absolute inset-0 opacity-75"></div>
 			</div>
 
@@ -295,7 +302,7 @@
 			<!-- Top Curtain Header Bar -->
 			<div
 				data-curtain-line
-				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-b border-ink-brand/40 bg-surface/50 px-2.5 py-2 backdrop-blur-[2px] sm:px-3"
+				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-b border-ink-brand/40 bg-surface/82 px-2.5 py-2 sm:px-3"
 			>
 				<span class="font-mono-tabular text-[10px] font-bold tracking-[0.14em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em]">
 					THE INVITATION
@@ -312,7 +319,7 @@
 			>
 				<div
 					data-curtain-fade
-					class="inline-flex items-center gap-2 border border-ink-brand/50 bg-surface/65 px-4 py-1 shadow-2xs backdrop-blur-[3px]"
+					class="inline-flex items-center gap-2 border border-ink-brand/50 bg-surface/88 px-4 py-1 shadow-2xs"
 				>
 					<span class="h-1.5 w-1.5 bg-ink-brand" aria-hidden="true"></span>
 					<p class="font-mono-tabular text-xs font-bold tracking-[0.26em] text-ink-brand uppercase sm:text-[13px]">
@@ -323,7 +330,7 @@
 
 				<!-- Translucent Couple Name Plinth (Monumental Mobile Two-Tier Lockup + Desktop 12-Col Poster) -->
 				<div
-					class="relative mt-2 w-full border-t-2 border-b-2 border-ink-brand/55 bg-surface/48 px-3 py-4 shadow-xs backdrop-blur-[3px] sm:mt-3 sm:px-8 sm:py-6"
+					class="relative mt-2 w-full border-t-2 border-b-2 border-ink-brand/55 bg-surface/78 px-3 py-4 shadow-xs sm:mt-3 sm:px-8 sm:py-6"
 				>
 					<!-- Inner Corner Architectural Ticks for Editorial Grandeur -->
 					<span class="pointer-events-none absolute top-1.5 left-1.5 h-3 w-3 border-t-2 border-l-2 border-ink-brand" aria-hidden="true"></span>
@@ -372,7 +379,7 @@
 					<!-- Eye-Catching Architectural Date, Time & Place Strip -->
 					<div
 						data-curtain-fade
-						class="mt-3.5 inline-flex flex-wrap items-center justify-center border border-ink-brand/55 bg-surface/75 shadow-2xs backdrop-blur-xs sm:mt-4"
+						class="mt-3.5 inline-flex flex-wrap items-center justify-center border border-ink-brand/55 bg-surface/90 shadow-2xs sm:mt-4"
 					>
 						<div class="flex items-center gap-2 border-r border-ink-brand/30 px-3.5 py-1.5 sm:px-4 sm:py-2">
 							<Icon name="calendar" size={16} class="text-ink-brand" />
@@ -400,7 +407,7 @@
 				<!-- Translucent Dedicated Guest Ticket Box (No opaque .arch-card background override) -->
 				<div
 					data-curtain-fade
-					class="arch-card-offset relative mt-4 w-full max-w-lg border border-ink-brand/55 bg-surface/55 px-5 py-4 shadow-xs backdrop-blur-[4px] sm:mt-5 sm:px-8 sm:py-6"
+					class="arch-card-offset relative mt-4 w-full max-w-lg border border-ink-brand/55 bg-surface/85 px-5 py-4 shadow-xs sm:mt-5 sm:px-8 sm:py-6"
 				>
 					<p
 						data-testid="curtain-salutation"
@@ -460,7 +467,7 @@
 			<!-- Bottom Curtain Rail Indicator -->
 			<div
 				data-curtain-line
-				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-t border-ink-brand/40 bg-surface/50 px-2.5 py-2 backdrop-blur-[2px] sm:px-3"
+				class="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 border-t border-ink-brand/40 bg-surface/82 px-2.5 py-2 sm:px-3"
 			>
 				<span class="font-mono-tabular text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap text-ink-primary uppercase sm:text-xs sm:tracking-[0.18em]">
 					{COUPLE.groom.nickname} &amp; {COUPLE.bride.nickname} / DENPASAR, BALI

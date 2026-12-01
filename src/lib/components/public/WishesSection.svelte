@@ -11,6 +11,11 @@
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import AddWishModal from '#lib/components/public/AddWishModal.svelte';
 	import { toast } from '#lib/stores/toast.svelte.ts';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -66,10 +71,10 @@
 	// GSAP ScrollTrigger Choreography for Nuptial Blessing Prayer, "04" Illumination & Guestbook Cards
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) {
-			isLit = true;
-			return;
+		if (liteMode.active || prefersReducedMotion()) {
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -242,6 +247,9 @@
 			if (typeof payload.total === 'number') {
 				totalCount = payload.total;
 			}
+			if (!liteMode.active && !prefersReducedMotion()) {
+				requestAnimationFrame(() => ScrollTrigger.refresh());
+			}
 		} catch {
 			loadError = true;
 			toast.error('Gangguan jaringan saat memuat ucapan.');
@@ -405,7 +413,7 @@
 				{#each comments as item (item.id)}
 					<article
 						data-wish-card
-						class="arch-card comment-card-contain flex flex-col justify-between border-ink-brand/35 p-6 transition-all hover:-translate-y-0.5 hover:border-ink-brand"
+						class="arch-card comment-card-contain flex flex-col justify-between border-ink-brand/35 p-6 transition-colors hover:border-ink-brand"
 					>
 						<div>
 							<div class="flex items-start justify-between gap-3 border-b border-ink-brand/20 pb-3.5">

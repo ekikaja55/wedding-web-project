@@ -65,7 +65,7 @@
 	aria-label="Navigasi utama undangan (Mobile)"
 	class="fixed bottom-3 left-1/2 z-40 -translate-x-1/2 md:hidden"
 >
-	<ul class="flex items-center gap-1 border border-ink-brand/45 bg-surface/95 px-2 py-1.5 shadow-sm backdrop-blur-xs">
+	<ul class="flex items-center gap-1 border border-ink-brand/45 bg-surface/98 px-2 py-1.5 shadow-sm">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
@@ -103,7 +103,7 @@
 	aria-label="Navigasi utama undangan (Desktop)"
 	class="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 md:block"
 >
-	<ul class="flex flex-col items-center gap-1.5 border border-ink-brand/40 bg-surface/95 p-2 shadow-sm backdrop-blur-xs">
+	<ul class="flex flex-col items-center gap-1.5 border border-ink-brand/40 bg-surface/98 p-2 shadow-sm">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>

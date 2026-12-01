@@ -9,6 +9,11 @@
 	import { COUPLE, QURAN_VERSE } from '#lib/constants.ts';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import Icon from '#lib/components/icons/Icon.svelte';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	let sectionEl = $state<HTMLElement | null>(null);
 	let watermarkEl = $state<HTMLElement | null>(null);
@@ -22,10 +27,10 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) {
-			isLit = true;
-			return;
+		if (liteMode.active || prefersReducedMotion()) {
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -185,7 +190,15 @@
 	});
 
 	function handleCardTilt(event: PointerEvent, targetEl: HTMLElement | null) {
-		if (!targetEl || typeof window === 'undefined' || window.innerWidth < 1024) return;
+		if (
+			!targetEl ||
+			typeof window === 'undefined' ||
+			liteMode.active ||
+			prefersReducedMotion() ||
+			window.innerWidth < 1024
+		) {
+			return;
+		}
 		const rect = targetEl.getBoundingClientRect();
 		const relX = (event.clientX - rect.left) / rect.width - 0.5;
 		const relY = (event.clientY - rect.top) / rect.height - 0.5;

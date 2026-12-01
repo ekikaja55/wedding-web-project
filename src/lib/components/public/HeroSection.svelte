@@ -9,6 +9,11 @@
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -33,8 +38,7 @@
 		if (typeof window === 'undefined') return;
 
 		hasAnimatedEntrance = true;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) return;
+		if (liteMode.active || prefersReducedMotion()) return;
 
 		const maskLines = sectionEl.querySelectorAll('[data-hero-mask-inner]');
 		const hairlines = sectionEl.querySelectorAll('[data-hero-line]');
@@ -69,8 +73,12 @@
 	// 2. Continuous Scroll-Scrubbed Depth Parallax & "00" Numeral Illumination Trigger
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) return;
+		if (liteMode.active || prefersReducedMotion()) {
+			isLit = true;
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
+		}
 
 		gsap.registerPlugin(ScrollTrigger);
 
@@ -116,7 +124,7 @@
 
 	function handlePlaquePointerMove(event: PointerEvent) {
 		if (!guestPlaqueEl || typeof window === 'undefined') return;
-		if (window.innerWidth < 1024) return;
+		if (liteMode.active || prefersReducedMotion() || window.innerWidth < 1024) return;
 		const rect = guestPlaqueEl.getBoundingClientRect();
 		const relX = (event.clientX - rect.left) / rect.width - 0.5;
 		const relY = (event.clientY - rect.top) / rect.height - 0.5;

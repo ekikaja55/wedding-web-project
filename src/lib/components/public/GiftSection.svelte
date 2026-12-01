@@ -10,6 +10,11 @@
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import { toast } from '#lib/stores/toast.svelte.ts';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	let isExpanded = $state(false);
 	let isCopied = $state(false);
@@ -25,10 +30,10 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl || !cardEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) {
-			isLit = true;
-			return;
+		if (liteMode.active || prefersReducedMotion()) {
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -126,14 +131,17 @@
 	});
 
 	$effect(() => {
-		if (!isExpanded || !passbookEl || typeof window === 'undefined') return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (typeof window === 'undefined') return;
+		if (liteMode.active || prefersReducedMotion()) return;
 
-		gsap.fromTo(
-			passbookEl,
-			{ y: -14, opacity: 0, scale: 0.98 },
-			{ y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'power3.out' }
-		);
+		if (isExpanded && passbookEl) {
+			gsap.fromTo(
+				passbookEl,
+				{ y: -14, opacity: 0, scale: 0.98 },
+				{ y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'power3.out' }
+			);
+		}
+		requestAnimationFrame(() => ScrollTrigger.refresh());
 	});
 
 	async function copyAccountNumber() {

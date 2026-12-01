@@ -9,6 +9,11 @@
 	import { EVENT, EVENT_STARTS_AT_MS, buildGoogleCalendarUrl } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		serverNow: number;
@@ -32,8 +37,10 @@
 			currentNow = Date.now() + clockOffset;
 			if (
 				secondsDigitEl &&
-				typeof window !== 'undefined' &&
-				!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+				isLit &&
+				!liteMode.active &&
+				!prefersReducedMotion() &&
+				typeof window !== 'undefined'
 			) {
 				gsap.fromTo(
 					secondsDigitEl,
@@ -48,10 +55,10 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) {
-			isLit = true;
-			return;
+		if (liteMode.active || prefersReducedMotion()) {
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
 		}
 
 		gsap.registerPlugin(ScrollTrigger);

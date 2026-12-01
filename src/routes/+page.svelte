@@ -104,7 +104,7 @@
 
 <div class={!curtainOpened ? 'h-dvh overflow-hidden' : ''}>
 	<main class="relative min-h-dvh w-full overflow-hidden">
-	<!-- Continuous 2D Multi-Strand SVG Bezier Spline Ribbon Driven by GSAP ScrollTrigger -->
+	<!-- Continuous 2D Architectural Bezier Spline Ribbon (Viewport-Fixed Canvas 2D) -->
 	<ScrollRibbon />
 
 	<HeroSection

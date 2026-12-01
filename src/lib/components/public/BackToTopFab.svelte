@@ -44,7 +44,7 @@
 		data-testid="back-to-top-fab"
 		aria-label="Kembali ke bagian atas halaman"
 		title="Kembali ke Atas"
-		class="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-ink-brand/50 bg-surface/95 px-3 py-2.5 text-ink-brand shadow-sm backdrop-blur-xs transition-all hover:border-ink-brand hover:bg-ink-brand hover:text-surface active:translate-y-px"
+		class="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-ink-brand/50 bg-surface/98 px-3 py-2.5 text-ink-brand shadow-sm transition-colors hover:border-ink-brand hover:bg-ink-brand hover:text-surface active:translate-y-px"
 	>
 		<Icon name="arrow-up" size={19} />
 		<span class="hidden font-mono-tabular text-[11px] font-bold tracking-[0.18em] uppercase sm:inline">

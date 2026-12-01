@@ -60,7 +60,7 @@
 		onclick={togglePlayback}
 		aria-label={isPlaying ? 'Jeda musik latar' : 'Putar musik latar'}
 		aria-pressed={isPlaying}
-		class="group inline-flex min-h-11 min-w-11 items-center gap-2.5 border border-ink-brand/40 bg-surface/95 px-3.5 py-2 text-ink-primary shadow-sm backdrop-blur-xs transition-all hover:border-ink-brand hover:bg-surface"
+		class="group inline-flex min-h-11 min-w-11 items-center gap-2.5 border border-ink-brand/40 bg-surface/98 px-3.5 py-2 text-ink-primary shadow-sm transition-colors hover:border-ink-brand hover:bg-surface"
 	>
 		<span class="relative flex h-5 w-5 items-center justify-center text-ink-brand">
 			{#if isPlaying}

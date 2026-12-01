@@ -8,6 +8,11 @@
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
+	import {
+		liteMode,
+		observeSectionLit,
+		prefersReducedMotion
+	} from '#lib/stores/performance.svelte.ts';
 
 	const embedMapsUrl =
 		'https://maps.google.com/maps?q=Jl.%20Nusa%20Kambangan%20No.162%2C%20Dauh%20Puri%20Kauh%2C%20Denpasar%2C%20Bali%2080113&t=&z=16&ie=UTF8&iwloc=&output=embed';
@@ -22,10 +27,10 @@
 
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) {
-			isLit = true;
-			return;
+		if (liteMode.active || prefersReducedMotion()) {
+			return observeSectionLit(sectionEl, (lit) => {
+				isLit = lit;
+			});
 		}
 
 		gsap.registerPlugin(ScrollTrigger);
@@ -258,7 +263,7 @@
 					</span>
 				</div>
 
-				<div class="relative aspect-16/10 w-full flex-1 overflow-hidden border border-ink-brand/35 bg-subtle/40">
+				<div class="map-frame-contain relative aspect-16/10 w-full flex-1 overflow-hidden border border-ink-brand/35 bg-subtle/40">
 					<iframe
 						src={embedMapsUrl}
 						width="800"
@@ -266,7 +271,7 @@
 						title="Peta lokasi pernikahan Alkindi dan Jilan di Jl. Nusa Kambangan No.162, Denpasar, Bali"
 						loading="lazy"
 						referrerpolicy="no-referrer-when-downgrade"
-						class="h-full w-full border-0 contrast-[0.98] sepia-[0.1] transition-all duration-300 hover:sepia-0 focus:sepia-0"
+						class="h-full w-full border-0"
 					></iframe>
 				</div>
 			</div>
