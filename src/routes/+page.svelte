@@ -55,6 +55,10 @@
 <svelte:head>
 	<title>{ogTitle}</title>
 	<meta name="description" content={ogDescription} />
+	<link rel="canonical" href={data.canonicalUrl} />
+	<meta itemprop="name" content={ogTitle} />
+	<meta itemprop="description" content={ogDescription} />
+	<meta itemprop="image" content={ogImageUrl} />
 
 	<!-- OpenGraph / WhatsApp / iMessage / Telegram Link Preview Card -->
 	<meta property="og:type" content="website" />

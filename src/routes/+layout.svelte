@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { ACTIVE_FONT_PRESET, SITE } from '#lib/constants.ts';
+	import { ACTIVE_FONT_PRESET } from '#lib/constants.ts';
 	import Toast from '#lib/components/ui/Toast.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -10,7 +10,6 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<meta name="description" content={SITE.description} />
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
