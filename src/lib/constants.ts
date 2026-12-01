@@ -24,7 +24,7 @@ export const EVENT = {
   startsAtIso: "2026-12-13T09:00:00+08:00",
   timeZoneLabel: "WITA",
   displayDate: "Minggu, 13 Desember 2026",
-  displayTime: "09:00 WITA",
+  displayTime: "09:00 - 11:30 WITA",
   durationHours: 4,
   venue: {
     address:

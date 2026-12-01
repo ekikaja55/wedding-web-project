@@ -78,15 +78,15 @@
 			</span>
 		</div>
 
-		<p
+		<div
 			data-rv
 			style="--d: 520ms;"
-			class="mt-8 font-display text-[10px] leading-loose tracking-[0.28em] text-ink-secondary uppercase sm:text-xs"
+			class="mt-8 flex flex-col items-center gap-1.5 font-display text-[10px] tracking-[0.18em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:text-xs sm:tracking-[0.28em]"
 		>
-			{COUPLE.groom.fullName}
-			<span class="mx-2 text-accent-cinnamon" aria-hidden="true">·</span>
-			{COUPLE.bride.fullName}
-		</p>
+			<span class="whitespace-nowrap">{COUPLE.groom.fullName}</span>
+			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
+			<span class="whitespace-nowrap">{COUPLE.bride.fullName}</span>
+		</div>
 
 		<p
 			data-rv

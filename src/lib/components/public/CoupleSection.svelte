@@ -163,11 +163,7 @@
 						aria-hidden="true"
 					></span>
 					<p class="mt-6 font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl">
-						<span class="italic">Putra kedua dari</span><br />
 						{COUPLE.groom.lineage}
-					</p>
-					<p class="mt-3 font-display text-[10px] tracking-[0.28em] text-ink-secondary/80 uppercase">
-						Keluarga Bapak Suparmin
 					</p>
 				</div>
 			</article>
@@ -211,11 +207,7 @@
 						aria-hidden="true"
 					></span>
 					<p class="mt-6 font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl">
-						<span class="italic">Putri pertama dari</span><br />
 						{COUPLE.bride.lineage}
-					</p>
-					<p class="mt-3 font-display text-[10px] tracking-[0.28em] text-ink-secondary/80 uppercase">
-						Keluarga Bapak Ahmad Fauzi
 					</p>
 				</div>
 			</article>

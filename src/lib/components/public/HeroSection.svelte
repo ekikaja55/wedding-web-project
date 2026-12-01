@@ -160,15 +160,15 @@
 		</div>
 
 		<!-- Full names -->
-		<p
+		<div
 			data-hero-reveal
 			style="--reveal-delay: 640ms;"
-			class="mt-5 font-display text-[10px] leading-loose tracking-[0.28em] text-ink-secondary uppercase sm:text-xs"
+			class="mt-5 flex flex-col items-center gap-1.5 font-display text-[10px] tracking-[0.18em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:text-xs sm:tracking-[0.28em]"
 		>
-			Abdillah Kahfi
-			<span class="mx-2 text-accent-cinnamon" aria-hidden="true">·</span>
-			Adysta Leonika Fauzy
-		</p>
+			<span class="whitespace-nowrap">{COUPLE.groom.fullName}</span>
+			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
+			<span class="whitespace-nowrap">{COUPLE.bride.fullName}</span>
+		</div>
 
 		<!-- Event details: one open row, no boxes -->
 		<div
@@ -191,9 +191,11 @@
 						Tanggal
 					</dt>
 					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
-						{EVENT.displayDate}
+						{EVENT.displayDate.split(', ')[1]}
 					</dd>
-					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">Hari Minggu</dd>
+					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
+						{EVENT.displayDate.split(', ')[0]}
+					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
 					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
@@ -202,16 +204,13 @@
 					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
 						{EVENT.displayTime}
 					</dd>
-					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
-						Pukul 09.00 hingga selesai
-					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
 					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
 						Lokasi
 					</dt>
 					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
-						Denpasar, Bali
+						Erlangga 2
 					</dd>
 					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
 						Denpasar Barat 80113
