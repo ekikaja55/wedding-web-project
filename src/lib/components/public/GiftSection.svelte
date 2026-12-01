@@ -1,11 +1,9 @@
 <script lang="ts">
 	/**
-	 * #gift — Collapsible Wedding Gift Passbook
-	 * Features scroll-activated "05" numeral illumination, split-mask heading reveal,
-	 * self-drawing structural hairline, and choreographed passbook unfold for BCA 0403533359.
+	 * #gift — Digital envelope
+	 * Pure CSS choreography (one-time IntersectionObserver reveal),
+	 * CSS-only expand/collapse, compositor-only watermark parallax.
 	 */
-	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { GIFT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
@@ -19,129 +17,51 @@
 	let isExpanded = $state(false);
 	let isCopied = $state(false);
 	let isLit = $state(false);
+	let hasRevealed = $state(false);
+	let reducedMotion = $state(false);
 	let copyTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	let sectionEl = $state<HTMLElement | null>(null);
-	let watermarkEl = $state<HTMLElement | null>(null);
-	let headingMaskEl = $state<HTMLElement | null>(null);
-	let headerLineEl = $state<HTMLElement | null>(null);
-	let cardEl = $state<HTMLElement | null>(null);
-	let passbookEl = $state<HTMLElement | null>(null);
 
+	const isLite = $derived(liteMode.active || reducedMotion);
+
+	// Reveal once
 	$effect(() => {
-		if (typeof window === 'undefined' || !sectionEl || !cardEl) return;
-		if (liteMode.active || prefersReducedMotion()) {
-			return observeSectionLit(sectionEl, (lit) => {
-				isLit = lit;
-			});
+		if (typeof window === 'undefined' || !sectionEl) return;
+		reducedMotion = prefersReducedMotion();
+
+		if (hasRevealed) return;
+		if (typeof IntersectionObserver === 'undefined') {
+			hasRevealed = true;
+			return;
 		}
 
-		gsap.registerPlugin(ScrollTrigger);
-
-		const ctx = gsap.context(() => {
-			// 1. Scroll-Ribbon Reached Section -> Soft Tint "05" Numeral & Pill
-			ScrollTrigger.create({
-				trigger: sectionEl,
-				start: 'top 64%',
-				end: 'bottom 30%',
-				onEnter: () => {
-					isLit = true;
-				},
-				onEnterBack: () => {
-					isLit = true;
-				},
-				onLeave: () => {
-					isLit = false;
-				},
-				onLeaveBack: () => {
-					isLit = false;
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					hasRevealed = true;
+					io.disconnect();
 				}
-			});
-
-			if (watermarkEl) {
-				gsap.fromTo(
-					watermarkEl,
-					{ yPercent: 18 },
-					{
-						yPercent: -30,
-						ease: 'none',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top bottom',
-							end: 'bottom top',
-							scrub: 0.6
-						}
-					}
-				);
-			}
-
-			if (headingMaskEl) {
-				gsap.fromTo(
-					headingMaskEl,
-					{ yPercent: 110 },
-					{
-						yPercent: 0,
-						duration: 0.95,
-						ease: 'power4.out',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top 84%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-
-			if (headerLineEl) {
-				gsap.fromTo(
-					headerLineEl,
-					{ scaleX: 0, transformOrigin: 'left center' },
-					{
-						scaleX: 1,
-						duration: 1.0,
-						ease: 'expo.out',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top 84%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-
-			gsap.fromTo(
-				cardEl,
-				{ y: 36, opacity: 0, scale: 0.98 },
-				{
-					y: 0,
-					opacity: 1,
-					scale: 1,
-					duration: 0.78,
-					ease: 'power3.out',
-					scrollTrigger: {
-						trigger: cardEl,
-						start: 'top 86%',
-						toggleActions: 'play none none reverse'
-					}
-				}
-			);
-		}, sectionEl);
-
-		return () => ctx.revert();
+			},
+			{ rootMargin: '0px 0px -12% 0px', threshold: 0.05 }
+		);
+		io.observe(sectionEl);
+		return () => io.disconnect();
 	});
 
+	// Numeral illumination
 	$effect(() => {
-		if (typeof window === 'undefined') return;
-		if (liteMode.active || prefersReducedMotion()) return;
+		if (typeof window === 'undefined' || !sectionEl) return;
+		return observeSectionLit(sectionEl, (lit) => {
+			isLit = lit;
+		});
+	});
 
-		if (isExpanded && passbookEl) {
-			gsap.fromTo(
-				passbookEl,
-				{ y: -14, opacity: 0, scale: 0.98 },
-				{ y: 0, opacity: 1, scale: 1, duration: 0.42, ease: 'power3.out' }
-			);
-		}
-		requestAnimationFrame(() => ScrollTrigger.refresh());
+	// Clear pending timer on teardown
+	$effect(() => {
+		return () => {
+			if (copyTimeout) clearTimeout(copyTimeout);
+		};
 	});
 
 	async function copyAccountNumber() {
@@ -163,137 +83,263 @@
 	bind:this={sectionEl}
 	id="gift"
 	aria-labelledby="gift-heading"
-	class="relative z-10 w-full overflow-hidden border-b border-ink-brand/30 px-4 py-16 sm:px-8 sm:py-24 lg:px-14"
+	data-revealed={hasRevealed ? 'true' : 'false'}
+	data-lite={isLite ? 'true' : 'false'}
+	class="gift-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
-	<!-- Scroll-Ribbon Activated Soft Watermark Numeral (05) -->
+	<!-- Watermark numeral, lit by the ribbon -->
 	<div
-		bind:this={watermarkEl}
 		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[5.5rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
+		class="gift-watermark arch-watermark-numeral pointer-events-none absolute top-10 right-4 z-0 font-display text-[6rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>
 		05
 	</div>
 
-	<div class="relative z-10 mx-auto max-w-6xl">
-		<!-- Section Header Bar with Split-Mask Reveal & Self-Drawing Hairline -->
-		<div class="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end">
-			<div>
-				<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
-					<span>05 / WEDDING GIFT</span>
-				</span>
-				<h2
-					id="gift-heading"
-					class="mt-3 overflow-hidden font-display-title text-3xl font-semibold text-ink-primary sm:text-4xl lg:text-[2.65rem]"
-				>
-					<span bind:this={headingMaskEl} class="block">
-						Hadiah Pernikahan
-					</span>
-				</h2>
-			</div>
-			<p class="font-editorial-italic text-xl font-medium text-ink-secondary sm:text-2xl">
-				Doa restu Anda merupakan karunia terindah bagi kami
-			</p>
-		</div>
-		<div bind:this={headerLineEl} class="h-px w-full bg-ink-brand/35" aria-hidden="true"></div>
-
-		<!-- Asymmetric Editorial Gift Container (Typography-Driven without Gift Box Icon) -->
-		<div class="mx-auto mt-10 max-w-3xl">
-			<div
-				bind:this={cardEl}
-				class="arch-card arch-card-offset relative overflow-hidden border-ink-brand/35 p-6 sm:p-10"
+	<div class="relative z-10 mx-auto max-w-3xl">
+		<!-- Header -->
+		<header class="flex flex-col items-center text-center">
+			<p
+				data-rv
+				style="--d: 0ms;"
+				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
 			>
-				<div class="pointer-events-none absolute -top-4 -right-4 text-accent-cinnamon/20">
-					<BotanicalArt variant="rose-boutonniere" size={140} />
-				</div>
+				Tanda Kasih
+			</p>
 
-				<div class="relative z-10 flex flex-col items-center text-center">
-					<div class="flex items-center gap-3">
-						<span class="h-px w-10 bg-ink-brand/45 sm:w-14" aria-hidden="true"></span>
-						<span class="font-mono-tabular text-xs font-bold tracking-[0.24em] text-ink-brand uppercase sm:text-[13px]">
-							DIGITAL ENVELOPE
-						</span>
-						<span class="h-px w-10 bg-ink-brand/45 sm:w-14" aria-hidden="true"></span>
+			<h2
+				id="gift-heading"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+			>
+				<span class="block overflow-hidden px-2 pb-2">
+					<span data-rv-mask style="--d: 120ms;" class="block">Hadiah pernikahan</span>
+				</span>
+			</h2>
+
+			<span
+				data-rv-line
+				style="--d: 360ms;"
+				class="mt-8 block h-px w-24 bg-accent-cinnamon/70 sm:w-40"
+				aria-hidden="true"
+			></span>
+		</header>
+
+		<!-- Quote + intro -->
+		<div class="mt-16 flex flex-col items-center text-center sm:mt-20">
+			<div data-rv style="--d: 420ms;" class="text-accent-cinnamon/60" aria-hidden="true">
+				<BotanicalArt variant="rose-boutonniere" size={64} />
+			</div>
+
+			<blockquote
+				data-rv
+				style="--d: 520ms;"
+				class="mt-8 max-w-xl font-editorial text-2xl leading-relaxed font-light text-ink-primary italic sm:text-3xl"
+			>
+				&ldquo;Kehadiran dan doa restu Anda merupakan karunia terindah bagi pernikahan kami.&rdquo;
+			</blockquote>
+
+			<p
+				data-rv
+				style="--d: 640ms;"
+				class="mt-6 max-w-lg font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl"
+			>
+				{GIFT.intro}
+			</p>
+
+			<div data-rv style="--d: 740ms;" class="mt-10">
+				<button
+					type="button"
+					onclick={() => (isExpanded = !isExpanded)}
+					aria-expanded={isExpanded}
+					aria-controls="gift-passbook-panel"
+					data-testid="toggle-gift-btn"
+					class="gift-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+				>
+					<Icon name="bank" size={14} />
+					<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
+					<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={14} />
+				</button>
+			</div>
+		</div>
+
+		<!-- Passbook: CSS-only expand (always in DOM, hidden when collapsed) -->
+		<div class="gift-expand" data-open={isExpanded ? 'true' : 'false'}>
+			<div class="gift-expand-inner">
+				<div
+					id="gift-passbook-panel"
+					data-testid="gift-passbook-panel"
+					class="mx-auto mt-14 flex flex-col items-center text-center"
+				>
+					<span class="block h-px w-full bg-ink-brand/30" aria-hidden="true"></span>
+
+					<div class="w-full py-12 sm:py-14">
+						<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+							Bank {GIFT.bank}
+						</p>
+
+						<p
+							data-testid="bca-account-number"
+							class="mt-6 font-editorial text-[clamp(2.25rem,9vw,3.75rem)] leading-none font-light tracking-[0.06em] text-ink-primary tabular-nums"
+						>
+							{GIFT.accountNumber}
+						</p>
+
+						<p class="mt-5 font-editorial text-lg text-ink-secondary italic sm:text-xl">
+							a.n. <span class="not-italic text-ink-primary">{GIFT.accountHolder}</span>
+						</p>
+
+						<button
+							type="button"
+							onclick={copyAccountNumber}
+							data-testid="copy-account-btn"
+							class="gift-cta mt-9 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+						>
+							{#if isCopied}
+								<Icon name="check" size={14} />
+								<span>Tersalin</span>
+							{:else}
+								<Icon name="copy" size={14} />
+								<span>Salin Nomor</span>
+							{/if}
+						</button>
 					</div>
 
-					<p class="mt-4 max-w-xl font-editorial-italic text-2xl leading-snug font-semibold text-ink-primary sm:text-3xl">
-						&ldquo;Kehadiran dan doa restu Anda merupakan karunia terindah bagi pernikahan kami.&rdquo;
-					</p>
-
-					<div class="my-4 h-0.5 w-16 bg-accent-cinnamon" aria-hidden="true"></div>
-
-					<p class="max-w-xl text-base leading-relaxed font-medium text-ink-secondary sm:text-lg">
-						{GIFT.intro}
-					</p>
-
-					<button
-						type="button"
-						onclick={() => (isExpanded = !isExpanded)}
-						aria-expanded={isExpanded}
-						aria-controls="gift-passbook-panel"
-						data-testid="toggle-gift-btn"
-						class="mt-6 inline-flex min-h-12 items-center justify-center gap-2.5 border border-ink-brand bg-surface px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-ink-brand uppercase transition-colors hover:bg-ink-brand hover:text-surface"
-					>
-						<Icon name="bank" size={18} />
-						<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
-						<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={16} />
-					</button>
-
-					{#if isExpanded}
-						<div
-							bind:this={passbookEl}
-							id="gift-passbook-panel"
-							data-testid="gift-passbook-panel"
-							class="mt-7 w-full border border-ink-brand/45 bg-subtle/65 p-6 text-left sm:p-8"
-						>
-							<div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink-brand/25 pb-4">
-								<div class="flex items-center gap-2.5">
-									<Icon name="bank" size={20} class="text-ink-brand" />
-									<span class="font-display-title text-xl font-semibold tracking-wider text-ink-primary">
-										BANK {GIFT.bank}
-									</span>
-								</div>
-								<span class="border border-ink-brand/35 bg-surface px-3 py-1 font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-primary uppercase">
-									TRANSFER REKENING
-								</span>
-							</div>
-
-							<div class="my-5 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-								<div>
-									<p class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase">
-										Nomor Rekening
-									</p>
-									<p
-										data-testid="bca-account-number"
-										class="mt-1 font-mono-tabular text-3xl font-semibold tracking-wider text-ink-primary sm:text-4xl"
-									>
-										{GIFT.accountNumber}
-									</p>
-									<p class="mt-2 text-base font-medium text-ink-secondary">
-										a.n. <strong class="font-semibold text-ink-primary">{GIFT.accountHolder}</strong>
-									</p>
-								</div>
-
-								<button
-									type="button"
-									onclick={copyAccountNumber}
-									data-testid="copy-account-btn"
-									class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 bg-ink-brand px-6 py-3 text-xs font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
-								>
-									{#if isCopied}
-										<Icon name="check" size={18} />
-										<span>Tersalin</span>
-									{:else}
-										<Icon name="copy" size={18} />
-										<span>Salin No. Rek</span>
-									{/if}
-								</button>
-							</div>
-						</div>
-					{/if}
+					<span class="block h-px w-full bg-ink-brand/30" aria-hidden="true"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+
+	<!-- Closing hairline -->
+	<span
+		data-rv-line
+		style="--d: 0ms;"
+		class="absolute inset-x-6 bottom-0 block h-px bg-ink-brand/20 sm:inset-x-10 lg:inset-x-14"
+		aria-hidden="true"
+	></span>
 </section>
+
+<style>
+	.gift-section {
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+		--ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+	}
+
+	/* ---------- Initial states -> data-revealed ---------- */
+	.gift-section [data-rv] {
+		opacity: 0;
+		transform: translate3d(0, 18px, 0);
+		transition:
+			transform 1s var(--ease-out) var(--d, 0ms),
+			opacity 0.9s ease-out var(--d, 0ms);
+	}
+	.gift-section[data-revealed='true'] [data-rv] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	.gift-section [data-rv-mask] {
+		opacity: 0.001;
+		transform: translate3d(0, 108%, 0);
+		transition:
+			transform 1.2s var(--ease-editorial) var(--d, 0ms),
+			opacity 0.6s ease-out var(--d, 0ms);
+	}
+	.gift-section[data-revealed='true'] [data-rv-mask] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	.gift-section [data-rv-line] {
+		transform: scaleX(0);
+		transform-origin: center;
+		transition: transform 1.2s var(--ease-out) var(--d, 0ms);
+	}
+	.gift-section[data-revealed='true'] [data-rv-line] {
+		transform: scaleX(1);
+	}
+
+	/* ---------- Expand / collapse (CSS only) ---------- */
+	.gift-expand {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden; /* removes collapsed content from tab order and a11y tree */
+		opacity: 0;
+		transition:
+			grid-template-rows 0.7s var(--ease-out),
+			opacity 0.5s ease-out,
+			visibility 0s linear 0.7s;
+	}
+	.gift-expand[data-open='true'] {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		opacity: 1;
+		transition:
+			grid-template-rows 0.7s var(--ease-out),
+			opacity 0.6s ease-out 0.12s,
+			visibility 0s;
+	}
+	.gift-expand-inner {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.gift-cta:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+
+	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
+	@supports (animation-timeline: view()) {
+		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+			.gift-section:not([data-lite='true']) {
+				view-timeline-name: --gift-stage;
+				view-timeline-axis: block;
+			}
+			.gift-section:not([data-lite='true']) .gift-watermark {
+				animation: gift-watermark-scroll linear both;
+				animation-timeline: --gift-stage;
+				animation-range: cover 0% cover 100%;
+			}
+		}
+	}
+	@keyframes gift-watermark-scroll {
+		from {
+			translate: 0 8%;
+		}
+		to {
+			translate: 0 -22%;
+		}
+	}
+
+	/* ---------- Lite & reduced motion ---------- */
+	.gift-section[data-lite='true'] [data-rv],
+	.gift-section[data-lite='true'] [data-rv-mask],
+	.gift-section[data-lite='true'] [data-rv-line],
+	.gift-section[data-lite='true'] .gift-expand {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+	.gift-section[data-lite='true'] .gift-expand:not([data-open='true']) {
+		opacity: 0 !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gift-section [data-rv],
+		.gift-section [data-rv-mask],
+		.gift-section [data-rv-line],
+		.gift-section .gift-watermark {
+			opacity: 1 !important;
+			transform: none !important;
+			translate: none !important;
+			transition: none !important;
+			animation: none !important;
+		}
+		.gift-section .gift-expand,
+		.gift-section .gift-expand[data-open='true'] {
+			transition: none !important;
+		}
+	}
+</style>

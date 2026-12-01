@@ -1,11 +1,9 @@
 <script lang="ts">
 	/**
-	 * #hero — Opsi 4A Full-Width 12-Column Monumental Couple Name Poster (with Opsi 4B stored on standby)
-	 * Features enlarged couple name & event time typography, "THE WEDDING OF" eyebrow,
-	 * illuminated "00" architectural numeral when active, and continuous GSAP ScrollTrigger depth.
+	 * #hero — Centered Editorial Invitation Poster
+	 * Pure CSS choreography (split-mask names, drawn hairlines, soft rises),
+	 * subtle scroll-driven parallax on desktop. Mirrors the CurtainGate language.
 	 */
-	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
@@ -22,368 +20,353 @@
 
 	let { guestName, curtainOpened }: Props = $props();
 
-	// Active layout: '4A' (Full-Width Monumental Poster). Standby: '4B' (Split-Scale Couture)
-	const SPOTLIGHT_VARIANT: '4A' | '4B' = '4A';
-
 	const displayGuest = $derived(guestName ?? 'Tamu Undangan');
 
 	let sectionEl = $state<HTMLElement | null>(null);
-	let guestPlaqueEl = $state<HTMLElement | null>(null);
-	let hasAnimatedEntrance = $state(false);
+	let hasRevealed = $state(false);
 	let isLit = $state(true);
+	let reducedMotion = $state(false);
 
-	// 1. Curtain-Reveal Split-Mask Entrance Choreography
+	const isLite = $derived(liteMode.active || reducedMotion);
+
+	// 1. Start entrance choreography once the curtain opens
 	$effect(() => {
-		if (!curtainOpened || hasAnimatedEntrance || !sectionEl) return;
 		if (typeof window === 'undefined') return;
+		reducedMotion = prefersReducedMotion();
 
-		hasAnimatedEntrance = true;
-		if (liteMode.active || prefersReducedMotion()) return;
+		if (!curtainOpened || hasRevealed) return;
 
-		const maskLines = sectionEl.querySelectorAll('[data-hero-mask-inner]');
-		const hairlines = sectionEl.querySelectorAll('[data-hero-line]');
-		const blocks = sectionEl.querySelectorAll('[data-hero-reveal]');
+		let raf2 = 0;
+		const raf1 = requestAnimationFrame(() => {
+			raf2 = requestAnimationFrame(() => {
+				hasRevealed = true;
+			});
+		});
 
-		const tl = gsap.timeline();
-		tl.fromTo(
-			hairlines,
-			{ scaleX: 0, transformOrigin: 'left center' },
-			{ scaleX: 1, duration: 0.9, stagger: 0.08, ease: 'expo.out' }
-		)
-			.fromTo(
-				maskLines,
-				{ yPercent: 112, rotateZ: 1.2 },
-				{
-					yPercent: 0,
-					rotateZ: 0,
-					duration: 1.05,
-					stagger: 0.11,
-					ease: 'power4.out'
-				},
-				'-=0.72'
-			)
-			.fromTo(
-				blocks,
-				{ y: 32, opacity: 0 },
-				{ y: 0, opacity: 1, duration: 0.78, stagger: 0.08, ease: 'power3.out' },
-				'-=0.68'
-			);
+		return () => {
+			cancelAnimationFrame(raf1);
+			if (raf2) cancelAnimationFrame(raf2);
+		};
 	});
 
-	// 2. Continuous Scroll-Scrubbed Depth Parallax & "00" Numeral Illumination Trigger
+	// 2. Section illumination
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		if (liteMode.active || prefersReducedMotion()) {
-			isLit = true;
-			return observeSectionLit(sectionEl, (lit) => {
-				isLit = lit;
-			});
-		}
-
-		gsap.registerPlugin(ScrollTrigger);
-
-		const ctx = gsap.context(() => {
-			ScrollTrigger.create({
-				trigger: sectionEl,
-				start: 'top 65%',
-				end: 'bottom 35%',
-				onEnter: () => {
-					isLit = true;
-				},
-				onEnterBack: () => {
-					isLit = true;
-				},
-				onLeave: () => {
-					isLit = false;
-				},
-				onLeaveBack: () => {
-					isLit = false;
-				}
-			});
-
-			if (guestPlaqueEl) {
-				gsap.fromTo(
-					guestPlaqueEl,
-					{ y: 18 },
-					{
-						y: -20,
-						ease: 'none',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top top',
-							end: 'bottom top',
-							scrub: 0.55
-						}
-					}
-				);
-			}
-		}, sectionEl);
-
-		return () => ctx.revert();
+		return observeSectionLit(sectionEl, (lit) => {
+			isLit = lit;
+		});
 	});
-
-	function handlePlaquePointerMove(event: PointerEvent) {
-		if (!guestPlaqueEl || typeof window === 'undefined') return;
-		if (liteMode.active || prefersReducedMotion() || window.innerWidth < 1024) return;
-		const rect = guestPlaqueEl.getBoundingClientRect();
-		const relX = (event.clientX - rect.left) / rect.width - 0.5;
-		const relY = (event.clientY - rect.top) / rect.height - 0.5;
-		gsap.to(guestPlaqueEl, {
-			rotateY: relX * 7,
-			rotateX: -relY * 7,
-			transformPerspective: 900,
-			duration: 0.4,
-			ease: 'power2.out',
-			overwrite: 'auto'
-		});
-	}
-
-	function handlePlaquePointerLeave() {
-		if (!guestPlaqueEl) return;
-		gsap.to(guestPlaqueEl, {
-			rotateY: 0,
-			rotateX: 0,
-			duration: 0.6,
-			ease: 'power3.out',
-			overwrite: 'auto'
-		});
-	}
 </script>
 
 <section
 	bind:this={sectionEl}
 	id="hero"
 	aria-labelledby="hero-heading"
-	class="relative z-10 flex min-h-dvh w-full flex-col justify-between overflow-hidden border-b border-ink-brand/30 px-4 pt-18 pb-14 sm:px-8 sm:pt-8 sm:pb-16 lg:px-14"
+	data-revealed={hasRevealed ? 'true' : 'false'}
+	data-lite={isLite ? 'true' : 'false'}
+	data-lit={isLit ? 'true' : 'false'}
+	class="hero-section relative z-10 flex min-h-dvh w-full flex-col items-center justify-center overflow-clip px-6 pt-20 pb-16 text-center sm:px-10 sm:pt-16"
 >
-	<!-- Top Architectural Index Bar -->
+	<!-- Hairline frame, echoing the gate -->
 	<div
-		data-hero-line
-		class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 border-b border-ink-brand/30 pb-3.5 sm:pr-44 sm:pb-4"
+		aria-hidden="true"
+		data-hero-reveal
+		style="--reveal-delay: 0ms;"
+		class="pointer-events-none absolute inset-4 border border-ink-brand/25 sm:inset-8"
+	></div>
+
+	<!-- Botanical pair (mirrored), very quiet -->
+	<div
+		aria-hidden="true"
+		data-hero-reveal
+		style="--reveal-delay: 500ms;"
+		class="hero-botanical pointer-events-none absolute top-6 left-6 text-accent-cinnamon/20 sm:top-10 sm:left-10"
 	>
-		<div class="flex items-center gap-3">
-			<span class="arch-section-pill font-mono-tabular text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em] {isLit ? 'is-lit' : ''}">
-				<span>THE INVITATION</span>
-			</span>
-			<span class="hidden h-px w-8 bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
-			<span class="hidden font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-primary uppercase sm:inline sm:text-[13px]">
-				{EVENT.venue.city}
-			</span>
-		</div>
-		<span class="font-mono-tabular text-xs font-bold tracking-[0.16em] whitespace-nowrap text-ink-sage uppercase sm:text-sm sm:tracking-[0.2em]">
-			13 . 12 . 2026
-		</span>
+		<BotanicalArt variant="rose-boutonniere" size={132} />
+	</div>
+	<div
+		aria-hidden="true"
+		data-hero-reveal
+		style="--reveal-delay: 560ms;"
+		class="hero-botanical pointer-events-none absolute right-6 bottom-6 -scale-100 text-accent-cinnamon/20 sm:right-10 sm:bottom-10"
+	>
+		<BotanicalArt variant="rose-boutonniere" size={132} />
 	</div>
 
-	<!-- Main Center Stage: Full 12-Column Monumental Couple Name Poster + Plinth Grid -->
-	<div class="relative z-10 mx-auto my-auto w-full max-w-6xl py-7 sm:py-8 lg:py-11">
-		<!-- Top Blessing & Eyebrow (Blessing first, then Architectural THE WEDDING OF matching Hero Title) -->
-		<div class="flex flex-col items-start">
-			<p
-				data-hero-reveal
-				class="font-editorial-italic text-[1.65rem] leading-snug font-semibold text-ink-secondary sm:text-3xl lg:text-[2.1rem]"
-			>
-				Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
-			</p>
+	<div class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center">
+		<!-- Blessing -->
+		<p
+			data-hero-reveal
+			style="--reveal-delay: 120ms;"
+			class="max-w-md font-editorial text-lg leading-snug text-ink-secondary italic sm:text-xl"
+		>
+			Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
+		</p>
 
-			<div
-				data-hero-reveal
-				class="mt-4 flex items-center gap-3 sm:mt-5 sm:gap-4"
-			>
-				<span class="h-0.5 w-8 bg-ink-brand sm:w-12" aria-hidden="true"></span>
-				<p class="font-display-title text-lg font-bold tracking-[0.26em] text-ink-brand uppercase sm:text-xl lg:text-2xl">
-					THE WEDDING OF
-				</p>
-				<span class="h-px w-8 bg-accent-cinnamon sm:w-12" aria-hidden="true"></span>
-			</div>
+		<!-- Eyebrow -->
+		<div data-hero-reveal style="--reveal-delay: 200ms;" class="mt-8 sm:mt-10">
+			<p class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]">
+				Pernikahan
+			</p>
 		</div>
 
-		<!-- MONUMENTAL 12-COLUMN COUPLE NAME SPOTLIGHT (Opsi 4A Default / Opsi 4B Standby) -->
-		{#if SPOTLIGHT_VARIANT === '4A'}
-			<div class="relative mt-4 w-full border-t-2 border-b-2 border-ink-brand/55 bg-surface/55 px-3.5 py-7 shadow-2xs sm:bg-transparent sm:px-0 sm:py-8 sm:shadow-none lg:py-11">
-				<!-- Mobile Corner Architectural Ticks for Editorial Spotlight Grandeur -->
-				<span class="pointer-events-none absolute top-1.5 left-1.5 h-3.5 w-3.5 border-t-2 border-l-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
-				<span class="pointer-events-none absolute top-1.5 right-1.5 h-3.5 w-3.5 border-t-2 border-r-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
-				<span class="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 border-b-2 border-l-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
-				<span class="pointer-events-none absolute bottom-1.5 right-1.5 h-3.5 w-3.5 border-b-2 border-r-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
-
-				<h1
-					id="hero-heading"
-					class="font-display-title font-bold tracking-wide text-ink-primary drop-shadow-[0_1px_0_rgba(250,246,240,0.95)]"
-				>
-					<!-- Groom Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
-					<span class="block overflow-hidden py-1">
-						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(2.55rem,11.6vw,3.75rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
-								{COUPLE.groom.nickname}
-							</span>
-							<span class="mt-1.5 block text-[clamp(1.8rem,7.4vw,2.35rem)] leading-[1.06] font-semibold tracking-[0.07em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
-								Abdillah Kahfi
-							</span>
-						</span>
-					</span>
-
-					<!-- Architectural Ampersand & Prominent Event Date/Time Rail -->
-					<span class="my-4.5 flex flex-wrap items-center gap-3 sm:my-5 sm:gap-5">
-						<span data-hero-line class="h-0.5 w-12 bg-accent-cinnamon sm:w-28 lg:w-40" aria-hidden="true"></span>
-						<span class="inline-flex h-13 w-13 items-center justify-center border-2 border-ink-brand bg-surface font-editorial-italic text-3xl font-bold text-ink-brand shadow-2xs sm:h-14 sm:w-14 sm:text-4xl">
-							&amp;
-						</span>
-						<span data-hero-line class="h-px flex-1 bg-ink-brand/40" aria-hidden="true"></span>
-						<span class="border border-ink-brand/50 bg-ink-brand px-3.5 py-1.5 font-mono-tabular text-xs font-bold tracking-[0.16em] text-surface uppercase shadow-2xs sm:bg-surface sm:px-4 sm:py-2 sm:text-base sm:text-ink-brand lg:text-lg">
-							{EVENT.displayDate} / {EVENT.displayTime}
-						</span>
-					</span>
-
-					<!-- Bride Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
-					<span class="block overflow-hidden py-1 text-right sm:text-left lg:text-right">
-						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(2.55rem,11.6vw,3.75rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
-								{COUPLE.bride.nickname}
-							</span>
-							<span class="mt-1.5 block text-[clamp(1.6rem,6.5vw,2.15rem)] leading-[1.08] font-semibold tracking-[0.05em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
-								Adysta Leonika Fauzy
-							</span>
-						</span>
-					</span>
-				</h1>
-			</div>
-		{:else}
-			<!-- Standby Opsi 4B: Split-Scale Couture (Extra-Giant Nickname + Full Name Sub-headline) -->
+		<!-- Names -->
+		<div class="hero-names-parallax w-full">
 			<h1
 				id="hero-heading"
-				class="mt-4 w-full border-t-2 border-b-2 border-ink-brand/40 py-6 text-ink-primary sm:py-8 lg:py-10"
+				class="mt-6 font-editorial font-light text-ink-primary italic sm:mt-8"
 			>
-				<span class="block overflow-hidden">
-					<span data-hero-mask-inner class="block font-display-title text-6xl leading-none font-bold sm:text-8xl lg:text-[7.5rem]">
+				<span class="block overflow-hidden px-2 pb-3">
+					<span
+						data-hero-mask-inner
+						style="--mask-delay: 260ms;"
+						class="block text-[clamp(3.75rem,19vw,7.5rem)] leading-[0.92]"
+					>
 						{COUPLE.groom.nickname}
 					</span>
 				</span>
-				<span class="mt-1 block font-editorial-italic text-2xl font-semibold text-ink-secondary sm:text-3xl">
-					{COUPLE.groom.fullName}
+
+				<span
+					data-hero-reveal
+					style="--reveal-delay: 520ms;"
+					class="my-1 flex items-center justify-center gap-5 text-ink-brand sm:my-2 sm:gap-8"
+				>
+					<span
+						data-hero-line
+						data-origin="right"
+						style="--line-delay: 560ms;"
+						class="h-px w-14 bg-accent-cinnamon/70 sm:w-28"
+						aria-hidden="true"
+					></span>
+					<span class="text-3xl font-normal sm:text-5xl">&amp;</span>
+					<span
+						data-hero-line
+						style="--line-delay: 560ms;"
+						class="h-px w-14 bg-accent-cinnamon/70 sm:w-28"
+						aria-hidden="true"
+					></span>
 				</span>
-				<span class="my-3 flex items-center gap-4 font-editorial-italic text-3xl text-ink-brand">
-					<span data-hero-line class="h-0.5 w-20 bg-accent-cinnamon" aria-hidden="true"></span>
-					<span>&amp;</span>
-					<span data-hero-line class="h-px flex-1 bg-ink-brand/35" aria-hidden="true"></span>
-				</span>
-				<span class="block overflow-hidden lg:text-right">
-					<span data-hero-mask-inner class="block font-display-title text-6xl leading-none font-bold sm:text-8xl lg:text-[7.5rem]">
+
+				<span class="block overflow-hidden px-2 pb-3">
+					<span
+						data-hero-mask-inner
+						style="--mask-delay: 380ms;"
+						class="block text-[clamp(3.75rem,19vw,7.5rem)] leading-[0.92]"
+					>
 						{COUPLE.bride.nickname}
 					</span>
 				</span>
-				<span class="mt-1 block font-editorial-italic text-2xl font-semibold text-ink-secondary sm:text-3xl lg:text-right">
-					{COUPLE.bride.fullName}
-				</span>
 			</h1>
-		{/if}
+		</div>
 
-		<!-- Bottom 12-Column Architectural Plinth: Mobile Order = 1) Schedule Matrix, 2) Dedicated Invitation, 3) Honor Callout -->
-		<div class="mt-8 grid grid-cols-1 items-stretch gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-8">
-			<!-- 1. Event Time & Date Matrix (Mobile Order 1, Desktop Left Cols 1-7 Row 1) -->
-			<div data-hero-reveal class="order-1 lg:col-span-7">
-				<div class="grid h-full w-full grid-cols-1 border-2 border-ink-brand/45 bg-surface shadow-2xs sm:grid-cols-3">
-					<div class="border-b border-ink-brand/30 px-5 py-5 sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
-						<p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-sm">
-							Tanggal Acara
-						</p>
-						<p class="mt-2 font-mono-tabular text-2xl leading-tight font-bold text-ink-primary sm:text-3xl lg:text-[2.1rem]">
-							13 Des 2026
-						</p>
-						<p class="mt-1 text-sm font-semibold text-ink-secondary sm:text-base">
-							Hari Minggu
-						</p>
-					</div>
-					<div class="border-b border-ink-brand/30 bg-subtle/40 px-5 py-5 sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
-						<p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-sm">
-							Waktu Pelaksanaan
-						</p>
-						<p class="mt-2 font-mono-tabular text-2xl leading-tight font-bold text-ink-brand sm:text-3xl lg:text-[2.1rem]">
-							{EVENT.displayTime}
-						</p>
-						<p class="mt-1 text-sm font-semibold text-ink-primary sm:text-base">
-							09:00 Pagi - Selesai
-						</p>
-					</div>
-					<div class="px-5 py-5 sm:px-6 sm:py-6">
-						<p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-sm">
-							Kota &amp; Lokasi
-						</p>
-						<p class="mt-2 text-2xl leading-tight font-bold text-ink-primary sm:text-3xl lg:text-[2rem]">
-							Denpasar, Bali
-						</p>
-						<p class="mt-1 text-sm font-semibold text-ink-secondary sm:text-base">
-							Denpasar Barat 80113
-						</p>
-					</div>
+		<!-- Full names -->
+		<p
+			data-hero-reveal
+			style="--reveal-delay: 640ms;"
+			class="mt-5 font-display text-[10px] leading-loose tracking-[0.28em] text-ink-secondary uppercase sm:text-xs"
+		>
+			Abdillah Kahfi
+			<span class="mx-2 text-accent-cinnamon" aria-hidden="true">·</span>
+			Adysta Leonika Fauzy
+		</p>
+
+		<!-- Event details: one open row, no boxes -->
+		<div
+			data-hero-reveal
+			style="--reveal-delay: 760ms;"
+			class="mt-12 w-full max-w-3xl sm:mt-14"
+		>
+			<span
+				data-hero-line
+				style="--line-delay: 780ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
+
+			<dl
+				class="grid grid-cols-1 divide-y divide-ink-brand/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+			>
+				<div class="px-4 py-6 sm:py-7">
+					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+						Tanggal
+					</dt>
+					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+						{EVENT.displayDate}
+					</dd>
+					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">Hari Minggu</dd>
 				</div>
-			</div>
-
-			<!-- 2. Dedicated Guest Honor Plaque (Mobile Order 2, Desktop Right Cols 8-12 Spanning Rows 1-2) -->
-			<div data-hero-reveal class="order-2 flex flex-col lg:col-span-5 lg:row-span-2">
-				<article
-					bind:this={guestPlaqueEl}
-					onpointermove={handlePlaquePointerMove}
-					onpointerleave={handlePlaquePointerLeave}
-					class="arch-card arch-card-offset relative flex h-full flex-col justify-between border-ink-brand/45 p-6 sm:p-7"
-				>
-					<div class="pointer-events-none absolute -top-3 -right-3 text-accent-cinnamon/25">
-						<BotanicalArt variant="rose-boutonniere" size={112} />
-					</div>
-
-					<div class="flex items-center justify-between border-b border-ink-brand/25 pb-3">
-						<span class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase">
-							DEDICATED INVITATION
-						</span>
-						<span class="h-2 w-2 bg-ink-brand" aria-hidden="true"></span>
-					</div>
-
-					<div class="my-4 border-l-2 border-ink-brand bg-subtle/65 px-4 py-4">
-						<p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-[13px]">
-							Kepada Yth. Bapak / Ibu
-						</p>
-						<p
-							data-testid="guest-name"
-							class="mt-1.5 font-display-title text-2xl leading-snug font-bold wrap-break-word text-ink-primary sm:text-3xl"
-						>
-							{displayGuest}
-						</p>
-						<p class="mt-1 font-editorial-italic text-base font-semibold text-ink-secondary">
-							Di Tempat
-						</p>
-					</div>
-
-					<div class="flex items-center justify-between border-t border-ink-brand/25 pt-3 text-xs font-semibold text-ink-secondary">
-						<span class="font-mono-tabular tracking-[0.16em] text-ink-primary uppercase">
-							Undangan Resmi
-						</span>
-						<span class="font-editorial-italic text-base font-semibold text-ink-brand">
-							Alkindi &amp; Jilan
-						</span>
-					</div>
-				</article>
-			</div>
-
-			<!-- 3. Editorial Honor Callout & CTA (Mobile Order 3 Below Dedicated Invitation, Desktop Left Cols 1-7 Row 2) -->
-			<div data-hero-reveal class="order-3 lg:col-span-7">
-				<div class="flex h-full flex-col justify-between gap-5 border border-ink-brand/40 bg-subtle/55 p-5 sm:flex-row sm:items-center sm:p-6">
-					<div class="border-l-2 border-ink-brand pl-4">
-						<span class="block font-mono-tabular text-[11px] font-bold tracking-[0.2em] text-ink-brand uppercase">
-							KEHORMATAN &amp; DOA RESTU
-						</span>
-						<p class="mt-1 font-editorial-italic text-xl leading-snug font-semibold text-ink-primary sm:text-2xl">
-							Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir memberikan doa restu.
-						</p>
-					</div>
-					<a
-						href="#couple"
-						class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-surface uppercase transition-all hover:bg-ink-primary active:translate-y-px"
-					>
-						<span>Telusuri Acara</span>
-						<Icon name="arrow-down" size={17} />
-					</a>
+				<div class="px-4 py-6 sm:py-7">
+					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+						Waktu
+					</dt>
+					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+						{EVENT.displayTime}
+					</dd>
+					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
+						Pukul 09.00 hingga selesai
+					</dd>
 				</div>
-			</div>
+				<div class="px-4 py-6 sm:py-7">
+					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+						Lokasi
+					</dt>
+					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+						Denpasar, Bali
+					</dd>
+					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
+						Denpasar Barat 80113
+					</dd>
+				</div>
+			</dl>
+
+			<span
+				data-hero-line
+				data-origin="right"
+				style="--line-delay: 860ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
+		</div>
+
+		<!-- Guest: plain letter-style text -->
+		<div data-hero-reveal style="--reveal-delay: 900ms;" class="mt-12 sm:mt-14">
+			<p class="font-editorial text-base text-ink-secondary italic sm:text-lg">
+				Kepada Yth. Bapak / Ibu / Saudara/i
+			</p>
+			<p
+				data-testid="guest-name"
+				class="mt-1.5 font-editorial text-3xl leading-tight font-medium wrap-break-word text-ink-primary sm:text-5xl"
+			>
+				{displayGuest}
+			</p>
+			<p class="mt-1 font-editorial text-base text-ink-secondary italic">Di Tempat</p>
+		</div>
+
+		<!-- Honor line -->
+		<p
+			data-hero-reveal
+			style="--reveal-delay: 1000ms;"
+			class="mt-8 max-w-lg font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl"
+		>
+			Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir
+			memberikan doa restu.
+		</p>
+
+		<!-- CTA -->
+		<div data-hero-reveal style="--reveal-delay: 1100ms;" class="mt-9">
+			<a
+				href="#couple"
+				class="hero-cta group inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+			>
+				<span>Telusuri Acara</span>
+				<span class="hero-cta-arrow inline-flex">
+					<Icon name="arrow-down" size={14} />
+				</span>
+			</a>
 		</div>
 	</div>
 </section>
+
+<style>
+	.hero-section {
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+		--ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+	}
+
+	/* ---------- Initial masked states -> data-revealed ---------- */
+	.hero-section [data-hero-line] {
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform 1.1s var(--ease-out) var(--line-delay, 0ms);
+	}
+	.hero-section [data-hero-line][data-origin='right'] {
+		transform-origin: right center;
+	}
+	.hero-section[data-revealed='true'] [data-hero-line] {
+		transform: scaleX(1);
+	}
+
+	.hero-section [data-hero-mask-inner] {
+		transform: translate3d(0, 108%, 0);
+		opacity: 0.001;
+		transition:
+			transform 1.2s var(--ease-editorial) var(--mask-delay, 0ms),
+			opacity 0.6s ease-out var(--mask-delay, 0ms);
+	}
+	.hero-section[data-revealed='true'] [data-hero-mask-inner] {
+		transform: translate3d(0, 0, 0);
+		opacity: 1;
+	}
+
+	.hero-section [data-hero-reveal] {
+		opacity: 0;
+		transform: translate3d(0, 16px, 0);
+		transition:
+			transform 0.95s var(--ease-out) var(--reveal-delay, 0ms),
+			opacity 0.9s ease-out var(--reveal-delay, 0ms);
+	}
+	.hero-section[data-revealed='true'] [data-hero-reveal] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	/* ---------- CTA ---------- */
+	.hero-cta-arrow {
+		transition: transform 0.4s var(--ease-out);
+	}
+	.hero-cta:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.hero-section:not([data-lite='true']) .hero-cta:hover .hero-cta-arrow {
+			transform: translateY(3px);
+		}
+	}
+
+	/* ---------- Scroll-driven parallax (desktop, compositor only) ---------- */
+	@supports (animation-timeline: view()) {
+		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+			.hero-section:not([data-lite='true']) {
+				view-timeline-name: --hero-stage;
+				view-timeline-axis: block;
+			}
+			.hero-section:not([data-lite='true']) .hero-names-parallax {
+				animation: hero-names-scroll linear both;
+				animation-timeline: --hero-stage;
+				animation-range: exit 0% exit 100%;
+			}
+		}
+	}
+	@keyframes hero-names-scroll {
+		from {
+			translate: 0 0;
+		}
+		to {
+			translate: 0 24px;
+		}
+	}
+
+	/* ---------- Lite & reduced motion: instant final state ---------- */
+	.hero-section[data-lite='true'] [data-hero-line],
+	.hero-section[data-lite='true'] [data-hero-mask-inner],
+	.hero-section[data-lite='true'] [data-hero-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-section [data-hero-line],
+		.hero-section [data-hero-mask-inner],
+		.hero-section [data-hero-reveal],
+		.hero-section .hero-cta-arrow,
+		.hero-section .hero-names-parallax {
+			opacity: 1 !important;
+			transform: none !important;
+			translate: none !important;
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+</style>

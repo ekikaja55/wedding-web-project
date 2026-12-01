@@ -1,11 +1,9 @@
 <script lang="ts">
 	/**
-	 * #event — Server-Synced Countdown Timer & Schedule Details
-	 * Features scroll-activated "02" numeral illumination, "Hitung Mundur Acara" heading,
-	 * split-mask heading reveal, and 3D perspective wave stagger on the 4 countdown cells.
+	 * #event — Countdown & Schedule
+	 * Pure CSS choreography (one-time IntersectionObserver reveal),
+	 * tabular-numeral countdown synced to server time, compositor-only watermark parallax.
 	 */
-	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { EVENT, EVENT_STARTS_AT_MS, buildGoogleCalendarUrl } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
@@ -23,161 +21,54 @@
 
 	let currentNow = $state(0);
 	let sectionEl = $state<HTMLElement | null>(null);
-	let watermarkEl = $state<HTMLElement | null>(null);
-	let headingMaskEl = $state<HTMLElement | null>(null);
-	let headerLineEl = $state<HTMLElement | null>(null);
-	let secondsDigitEl = $state<HTMLElement | null>(null);
+	let hasRevealed = $state(false);
 	let isLit = $state(false);
+	let reducedMotion = $state(false);
 
+	const isLite = $derived(liteMode.active || reducedMotion);
+
+	// Server-synced clock
 	$effect(() => {
 		const clockOffset = serverNow - Date.now();
 		currentNow = Date.now() + clockOffset;
 
 		const interval = setInterval(() => {
 			currentNow = Date.now() + clockOffset;
-			if (
-				secondsDigitEl &&
-				isLit &&
-				!liteMode.active &&
-				!prefersReducedMotion() &&
-				typeof window !== 'undefined'
-			) {
-				gsap.fromTo(
-					secondsDigitEl,
-					{ scale: 1.12 },
-					{ scale: 1, duration: 0.32, ease: 'power2.out' }
-				);
-			}
 		}, 1000);
 
 		return () => clearInterval(interval);
 	});
 
+	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		if (liteMode.active || prefersReducedMotion()) {
-			return observeSectionLit(sectionEl, (lit) => {
-				isLit = lit;
-			});
+		reducedMotion = prefersReducedMotion();
+
+		if (hasRevealed) return;
+		if (typeof IntersectionObserver === 'undefined') {
+			hasRevealed = true;
+			return;
 		}
 
-		gsap.registerPlugin(ScrollTrigger);
-
-		const ctx = gsap.context(() => {
-			// 1. Scroll-Ribbon Reached Section -> Soft Tint "02" Numeral & Pill
-			ScrollTrigger.create({
-				trigger: sectionEl,
-				start: 'top 64%',
-				end: 'bottom 36%',
-				onEnter: () => {
-					isLit = true;
-				},
-				onEnterBack: () => {
-					isLit = true;
-				},
-				onLeave: () => {
-					isLit = false;
-				},
-				onLeaveBack: () => {
-					isLit = false;
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					hasRevealed = true;
+					io.disconnect();
 				}
-			});
+			},
+			{ rootMargin: '0px 0px -12% 0px', threshold: 0.05 }
+		);
+		io.observe(sectionEl);
+		return () => io.disconnect();
+	});
 
-			if (watermarkEl) {
-				gsap.fromTo(
-					watermarkEl,
-					{ yPercent: 18 },
-					{
-						yPercent: -32,
-						ease: 'none',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top bottom',
-							end: 'bottom top',
-							scrub: 0.6
-						}
-					}
-				);
-			}
-
-			if (headingMaskEl) {
-				gsap.fromTo(
-					headingMaskEl,
-					{ yPercent: 110 },
-					{
-						yPercent: 0,
-						duration: 0.95,
-						ease: 'power4.out',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top 84%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-
-			if (headerLineEl) {
-				gsap.fromTo(
-					headerLineEl,
-					{ scaleX: 0, transformOrigin: 'left center' },
-					{
-						scaleX: 1,
-						duration: 1.0,
-						ease: 'expo.out',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top 84%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-
-			const cells = sectionEl?.querySelectorAll('[data-countdown-cell]');
-			if (cells && cells.length > 0) {
-				gsap.fromTo(
-					cells,
-					{ opacity: 0, scale: 0.86, y: 28, rotateX: -25 },
-					{
-						opacity: 1,
-						scale: 1,
-						y: 0,
-						rotateX: 0,
-						duration: 0.65,
-						stagger: 0.09,
-						ease: 'back.out(1.45)',
-						scrollTrigger: {
-							trigger: sectionEl,
-							start: 'top 80%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-
-			const scheduleCard = sectionEl?.querySelector('[data-schedule-card]');
-			if (scheduleCard) {
-				gsap.fromTo(
-					scheduleCard,
-					{ x: 28, y: 24, opacity: 0 },
-					{
-						x: 0,
-						y: 0,
-						opacity: 1,
-						duration: 0.75,
-						ease: 'power3.out',
-						scrollTrigger: {
-							trigger: scheduleCard,
-							start: 'top 86%',
-							toggleActions: 'play none none reverse'
-						}
-					}
-				);
-			}
-		}, sectionEl);
-
-		return () => ctx.revert();
+	// Numeral illumination
+	$effect(() => {
+		if (typeof window === 'undefined' || !sectionEl) return;
+		return observeSectionLit(sectionEl, (lit) => {
+			isLit = lit;
+		});
 	});
 
 	const effectiveNow = $derived(currentNow > 0 ? currentNow : serverNow);
@@ -186,19 +77,21 @@
 
 	const countdown = $derived.by(() => {
 		const totalSeconds = Math.floor(remainingMs / 1000);
-		const days = Math.floor(totalSeconds / 86400);
-		const hours = Math.floor((totalSeconds % 86400) / 3600);
-		const minutes = Math.floor((totalSeconds % 3600) / 60);
-		const seconds = totalSeconds % 60;
-
 		const pad = (n: number) => String(n).padStart(2, '0');
 		return {
-			days: pad(days),
-			hours: pad(hours),
-			minutes: pad(minutes),
-			seconds: pad(seconds)
+			days: pad(Math.floor(totalSeconds / 86400)),
+			hours: pad(Math.floor((totalSeconds % 86400) / 3600)),
+			minutes: pad(Math.floor((totalSeconds % 3600) / 60)),
+			seconds: pad(totalSeconds % 60)
 		};
 	});
+
+	const units = $derived([
+		{ value: countdown.days, label: 'Hari' },
+		{ value: countdown.hours, label: 'Jam' },
+		{ value: countdown.minutes, label: 'Menit' },
+		{ value: countdown.seconds, label: 'Detik', tick: true }
+	]);
 
 	const googleCalendarUrl = buildGoogleCalendarUrl();
 </script>
@@ -207,192 +100,316 @@
 	bind:this={sectionEl}
 	id="event"
 	aria-labelledby="event-heading"
-	class="relative z-10 w-full overflow-hidden border-b border-ink-brand/30 px-4 py-16 sm:px-8 sm:py-24 lg:px-14"
+	data-revealed={hasRevealed ? 'true' : 'false'}
+	data-lite={isLite ? 'true' : 'false'}
+	class="event-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
-	<!-- Scroll-Ribbon Activated Soft Watermark Numeral (02) -->
+	<!-- Watermark numeral, lit by the ribbon -->
 	<div
-		bind:this={watermarkEl}
 		aria-hidden="true"
-		class="arch-watermark-numeral pointer-events-none absolute top-12 right-4 z-0 font-display-title text-[5.5rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16.5rem] {isLit
+		class="event-watermark arch-watermark-numeral pointer-events-none absolute top-10 left-4 z-0 font-display text-[6rem] leading-none font-normal select-none sm:text-[12rem] lg:left-12 lg:text-[16rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>
 		02
 	</div>
 
-	<div class="relative z-10 mx-auto max-w-6xl">
-		<!-- Section Header Bar with Split-Mask Reveal & Self-Drawing Hairline -->
-		<div class="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end">
-			<div>
-				<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
-					<span>02 / TIME &amp; SCHEDULE</span>
-				</span>
-				<h2
-					id="event-heading"
-					class="mt-3 overflow-hidden font-display-title text-3xl font-semibold text-ink-primary sm:text-4xl lg:text-[2.65rem]"
-				>
-					<span bind:this={headingMaskEl} class="block">
-						Hitung Mundur Acara
-					</span>
-				</h2>
-			</div>
-			<p class="font-editorial-italic text-xl font-medium text-ink-secondary sm:text-2xl">
-				Menuju hari bahagia yang telah dinantikan
+	<div class="relative z-10 mx-auto max-w-5xl">
+		<!-- Header -->
+		<header class="flex flex-col items-center text-center">
+			<p
+				data-rv
+				style="--d: 0ms;"
+				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+			>
+				Hari Bahagia
 			</p>
-		</div>
-		<div bind:this={headerLineEl} class="h-px w-full bg-ink-brand/35" aria-hidden="true"></div>
 
-		<!-- Asymmetric Countdown & Schedule Grid -->
-		<div class="mt-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-			<!-- Left 7 Cols: Server-Synced Architectural Countdown Matrix -->
-			<div class="arch-card relative flex flex-col justify-between border-ink-brand/35 p-6 sm:p-8 lg:col-span-7">
-				<div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink-brand/25 pb-4">
-					<div class="flex items-center gap-2">
-						<Icon name="clock" size={19} class="text-ink-brand" />
-						<span class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-primary uppercase sm:text-[13px]">
-							COUNTDOWN / MENUJU AKAD &amp; RESEPSI
-						</span>
-					</div>
-					<span
-						class="border border-ink-brand/40 bg-subtle/75 px-3 py-1 font-mono-tabular text-xs font-semibold tracking-wider text-ink-primary uppercase"
-					>
-						{isReached ? 'Acara Telah Berlangsung' : 'Server-Synced WITA (UTC+8)'}
-					</span>
-				</div>
+			<h2
+				id="event-heading"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+			>
+				<span class="block overflow-hidden px-2 pb-2">
+					<span data-rv-mask style="--d: 120ms;" class="block">Menghitung hari</span>
+				</span>
+			</h2>
 
-				<!-- 4-Cell Tabular Numeral Grid -->
-				<div
-					data-testid="countdown-timer"
-					class="my-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4"
-					role="timer"
-					aria-label="Hitung mundur menuju 13 Desember 2026 pukul 09:00 WITA"
-				>
+			<span
+				data-rv-line
+				style="--d: 360ms;"
+				class="mt-8 block h-px w-24 bg-accent-cinnamon/70 sm:w-40"
+				aria-hidden="true"
+			></span>
+		</header>
+
+		<!-- Countdown: large numerals, no boxes -->
+		<div class="mt-16 sm:mt-20">
+			<div
+				data-testid="countdown-timer"
+				role="timer"
+				aria-label="Hitung mundur menuju 13 Desember 2026 pukul 09:00 WITA"
+				class="mx-auto flex max-w-3xl items-start justify-center"
+			>
+				{#each units as unit, i (unit.label)}
 					<div
-						data-countdown-cell
-						class="flex flex-col items-center justify-center border border-ink-brand/35 bg-canvas/80 px-3 py-5 text-center"
-					>
-						<span class="font-mono-tabular text-4xl font-semibold text-ink-brand sm:text-5xl">
-							{countdown.days}
-						</span>
-						<span class="mt-2 font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase">
-							Hari
-						</span>
-					</div>
-
-					<div
-						data-countdown-cell
-						class="flex flex-col items-center justify-center border border-ink-brand/35 bg-canvas/80 px-3 py-5 text-center"
-					>
-						<span class="font-mono-tabular text-4xl font-semibold text-ink-brand sm:text-5xl">
-							{countdown.hours}
-						</span>
-						<span class="mt-2 font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase">
-							Jam
-						</span>
-					</div>
-
-					<div
-						data-countdown-cell
-						class="flex flex-col items-center justify-center border border-ink-brand/35 bg-canvas/80 px-3 py-5 text-center"
-					>
-						<span class="font-mono-tabular text-4xl font-semibold text-ink-brand sm:text-5xl">
-							{countdown.minutes}
-						</span>
-						<span class="mt-2 font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase">
-							Menit
-						</span>
-					</div>
-
-					<div
-						data-countdown-cell
-						class="flex flex-col items-center justify-center border border-ink-brand/35 bg-canvas/80 px-3 py-5 text-center"
+						data-rv
+						style="--d: {420 + i * 90}ms;"
+						class="flex min-w-0 flex-1 flex-col items-center"
 					>
 						<span
-							bind:this={secondsDigitEl}
-							class="inline-block font-mono-tabular text-4xl font-semibold text-ink-brand sm:text-5xl"
+							class="event-digit font-editorial text-[clamp(2.75rem,12vw,5.5rem)] leading-none font-light text-ink-primary tabular-nums"
 						>
-							{countdown.seconds}
+							{#if unit.tick}
+								{#key unit.value}
+									<span class="event-tick inline-block">{unit.value}</span>
+								{/key}
+							{:else}
+								{unit.value}
+							{/if}
 						</span>
-						<span class="mt-2 font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase">
-							Detik
+						<span
+							class="mt-4 font-display text-[9px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]"
+						>
+							{unit.label}
 						</span>
 					</div>
-				</div>
 
-				<div class="flex flex-col justify-between gap-4 border-t border-ink-brand/25 pt-4 sm:flex-row sm:items-center">
-					<p class="text-sm leading-relaxed font-medium text-ink-secondary">
-						Waktu mengacu pada zona Waktu Indonesia Tengah ({EVENT.timeZoneLabel} / UTC+8).
-					</p>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a
-						href={googleCalendarUrl}
-						target="_blank"
-						rel="external noopener noreferrer"
-						class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border border-ink-brand bg-ink-brand px-5 py-3 text-xs font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
-					>
-						<Icon name="calendar" size={17} />
-						<span>Simpan ke Kalender</span>
-						<Icon name="share-box" size={15} />
-					</a>
-				</div>
+					{#if i < units.length - 1}
+						<span
+							aria-hidden="true"
+							data-rv
+							style="--d: {460 + i * 90}ms;"
+							class="font-editorial text-[clamp(1.75rem,7vw,3.5rem)] leading-none font-light text-accent-cinnamon/60 italic"
+						>
+							:
+						</span>
+					{/if}
+				{/each}
 			</div>
 
-			<!-- Right 5 Cols: Architectural Date & Time Card -->
-			<div
-				data-schedule-card
-				class="arch-card arch-card-offset relative flex flex-col justify-between overflow-hidden border-ink-brand/35 bg-subtle/60 p-6 sm:p-8 lg:col-span-5"
+			<p
+				data-rv
+				style="--d: 820ms;"
+				class="mt-10 text-center font-editorial text-base text-ink-secondary italic sm:text-lg"
 			>
-				<div class="pointer-events-none absolute -right-4 -bottom-4 text-accent-cinnamon/20">
-					<BotanicalArt variant="rose-boutonniere" size={148} flip={true} />
+				{#if isReached}
+					Acara telah berlangsung
+				{:else}
+					Menuju akad &amp; resepsi, waktu setempat ({EVENT.timeZoneLabel})
+				{/if}
+			</p>
+		</div>
+
+		<!-- Schedule: open, two-column, hairline framed -->
+		<div data-rv style="--d: 0ms;" class="mx-auto mt-24 max-w-3xl sm:mt-32">
+			<span
+				data-rv-line
+				style="--d: 0ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
+
+			<div class="relative grid grid-cols-1 gap-y-10 py-12 text-center sm:grid-cols-2 sm:gap-x-12 sm:py-16">
+				<!-- Botanical, very quiet -->
+				<div
+					aria-hidden="true"
+					class="pointer-events-none absolute top-4 left-1/2 hidden -translate-x-1/2 text-accent-cinnamon/20 sm:block"
+				>
+					<BotanicalArt variant="rose-boutonniere" size={96} flip={true} />
 				</div>
 
-				<div class="relative z-10">
-					<span class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-sage uppercase sm:text-[13px]">
-						SAVE THE DATE / JADWAL UTAMA
-					</span>
-
-					<div class="mt-5 border-l-2 border-ink-brand pl-4">
-						<p class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase">
-							Hari &amp; Tanggal
-						</p>
-						<p class="mt-1 font-display-title text-2xl font-semibold text-ink-primary sm:text-3xl">
-							{EVENT.displayDate}
-						</p>
-					</div>
-
-					<div class="mt-5 border-l-2 border-accent-cinnamon pl-4">
-						<p class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase">
-							Waktu Pelaksanaan
-						</p>
-						<p class="mt-1 font-mono-tabular text-2xl font-semibold text-ink-primary">
-							Pukul {EVENT.displayTime}
-						</p>
-						<p class="mt-0.5 text-sm font-medium text-ink-secondary">
-							Pukul 09:00 pagi hingga selesai
-						</p>
-					</div>
-
-					<div class="mt-5 border-l-2 border-ink-brand/45 pl-4">
-						<p class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase">
-							Bertempat Di
-						</p>
-						<p class="mt-1 text-base leading-relaxed font-medium text-ink-primary">
-							{EVENT.venue.address}
-						</p>
-					</div>
+				<div class="sm:pt-16 sm:text-right">
+					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+						Hari &amp; Tanggal
+					</p>
+					<p class="mt-4 font-editorial text-3xl leading-tight font-medium text-ink-primary sm:text-4xl">
+						{EVENT.displayDate}
+					</p>
+					<p class="mt-3 font-editorial text-lg text-ink-secondary italic">
+						Pukul {EVENT.displayTime}
+					</p>
+					<p class="font-editorial text-base text-ink-secondary/80 italic">
+						hingga selesai
+					</p>
 				</div>
 
-				<div class="relative z-10 mt-6 border-t border-ink-brand/25 pt-4">
-					<a
-						href="#location"
-						class="inline-flex min-h-11 items-center gap-2 font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase transition-colors hover:text-ink-primary sm:text-[13px]"
-					>
-						<Icon name="map-location" size={17} />
-						<span>Lihat Peta &amp; Petunjuk Arah</span>
-						<Icon name="arrow-down" size={15} />
-					</a>
+				<div class="sm:pt-16 sm:text-left">
+					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+						Bertempat di
+					</p>
+					<p class="mt-4 font-editorial text-xl leading-relaxed text-ink-primary sm:text-2xl">
+						{EVENT.venue.address}
+					</p>
 				</div>
 			</div>
+
+			<span
+				data-rv-line
+				style="--d: 120ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
+		</div>
+
+		<!-- Actions -->
+		<div
+			data-rv
+			style="--d: 0ms;"
+			class="mt-12 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10"
+		>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a
+				href={googleCalendarUrl}
+				target="_blank"
+				rel="external noopener noreferrer"
+				class="event-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+			>
+				<Icon name="calendar" size={14} />
+				<span>Simpan ke Kalender</span>
+			</a>
+
+			<a
+				href="#location"
+				class="event-link group inline-flex min-h-11 items-center gap-2 font-editorial text-lg text-ink-brand italic transition-colors hover:text-ink-primary"
+			>
+				<span class="border-b border-ink-brand/40 pb-0.5 group-hover:border-ink-primary">
+					Lihat peta &amp; petunjuk arah
+				</span>
+				<span class="event-link-arrow inline-flex">
+					<Icon name="arrow-down" size={14} />
+				</span>
+			</a>
 		</div>
 	</div>
+
+	<!-- Closing hairline -->
+	<span
+		data-rv-line
+		style="--d: 0ms;"
+		class="absolute inset-x-6 bottom-0 block h-px bg-ink-brand/20 sm:inset-x-10 lg:inset-x-14"
+		aria-hidden="true"
+	></span>
 </section>
+
+<style>
+	.event-section {
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+		--ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+	}
+
+	/* ---------- Initial states -> data-revealed ---------- */
+	.event-section [data-rv] {
+		opacity: 0;
+		transform: translate3d(0, 18px, 0);
+		transition:
+			transform 1s var(--ease-out) var(--d, 0ms),
+			opacity 0.9s ease-out var(--d, 0ms);
+	}
+	.event-section[data-revealed='true'] [data-rv] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	.event-section [data-rv-mask] {
+		opacity: 0.001;
+		transform: translate3d(0, 108%, 0);
+		transition:
+			transform 1.2s var(--ease-editorial) var(--d, 0ms),
+			opacity 0.6s ease-out var(--d, 0ms);
+	}
+	.event-section[data-revealed='true'] [data-rv-mask] {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	.event-section [data-rv-line] {
+		transform: scaleX(0);
+		transform-origin: center;
+		transition: transform 1.2s var(--ease-out) var(--d, 0ms);
+	}
+	.event-section[data-revealed='true'] [data-rv-line] {
+		transform: scaleX(1);
+	}
+
+	/* ---------- Countdown ---------- */
+	.event-digit {
+		font-variant-numeric: tabular-nums lining-nums;
+	}
+
+	/* Seconds: a soft fade-rise each tick (CSS only, no JS tween) */
+	.event-section:not([data-lite='true']) .event-tick {
+		animation: event-tick 0.45s var(--ease-out) both;
+	}
+	@keyframes event-tick {
+		from {
+			opacity: 0.35;
+			transform: translate3d(0, 6px, 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	/* ---------- Links ---------- */
+	.event-cta:focus-visible,
+	.event-link:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+	.event-link-arrow {
+		transition: transform 0.4s var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.event-section:not([data-lite='true']) .event-link:hover .event-link-arrow {
+			transform: translateY(3px);
+		}
+	}
+
+	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
+	@supports (animation-timeline: view()) {
+		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+			.event-section:not([data-lite='true']) {
+				view-timeline-name: --event-stage;
+				view-timeline-axis: block;
+			}
+			.event-section:not([data-lite='true']) .event-watermark {
+				animation: event-watermark-scroll linear both;
+				animation-timeline: --event-stage;
+				animation-range: cover 0% cover 100%;
+			}
+		}
+	}
+	@keyframes event-watermark-scroll {
+		from {
+			translate: 0 8%;
+		}
+		to {
+			translate: 0 -22%;
+		}
+	}
+
+	/* ---------- Lite & reduced motion ---------- */
+	.event-section[data-lite='true'] [data-rv],
+	.event-section[data-lite='true'] [data-rv-mask],
+	.event-section[data-lite='true'] [data-rv-line] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.event-section [data-rv],
+		.event-section [data-rv-mask],
+		.event-section [data-rv-line],
+		.event-section .event-watermark,
+		.event-section .event-tick,
+		.event-section .event-link-arrow {
+			opacity: 1 !important;
+			transform: none !important;
+			translate: none !important;
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+</style>

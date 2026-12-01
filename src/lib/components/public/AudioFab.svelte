@@ -1,9 +1,7 @@
 <script lang="ts">
 	/**
-	 * Persistent Audio Controller FAB (/bg_music.mp3)
-	 * Positioned in the top-right architectural rail so it never collides with the mobile bottom dock.
-	 * Exposes `playFromGesture()` so the #hero Cover Gate button triggers playback synchronously
-	 * inside a user click gesture (satisfying iOS Safari & Chrome Android autoplay policies).
+	 * Persistent audio controller. Exposes `playFromGesture()` so the CurtainGate
+	 * button can start playback synchronously inside a user click (iOS/Android autoplay policy).
 	 */
 	import { SITE } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
@@ -60,42 +58,49 @@
 		onclick={togglePlayback}
 		aria-label={isPlaying ? 'Jeda musik latar' : 'Putar musik latar'}
 		aria-pressed={isPlaying}
-		class="group inline-flex min-h-11 min-w-11 items-center gap-2.5 border border-ink-brand/40 bg-surface/98 px-3.5 py-2 text-ink-primary shadow-sm transition-colors hover:border-ink-brand hover:bg-surface"
+		class="audio-fab group inline-flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-full border border-ink-brand/35 bg-surface/95 px-3 text-ink-brand transition-colors duration-500 hover:border-ink-brand sm:pr-5 sm:pl-3.5"
 	>
-		<span class="relative flex h-5 w-5 items-center justify-center text-ink-brand">
+		<span class="relative flex size-5 items-center justify-center">
 			{#if isPlaying}
-				<Icon name="pause" size={18} />
+				<Icon name="pause" size={16} />
 			{:else}
-				<Icon name="play" size={18} />
+				<Icon name="play" size={16} />
 			{/if}
 		</span>
 
-		<!-- Acoustic Soundwave Bars -->
-		<span class="flex h-3.5 items-end gap-0.5" aria-hidden="true">
+		<!-- Soundwave: thin bars -->
+		<span class="flex h-3.5 items-end gap-[3px]" aria-hidden="true">
 			<span
-				class="w-0.5 bg-ink-brand transition-all {isPlaying
-					? 'h-3.5 animate-soundbar'
-					: 'h-1.5 opacity-45'}"
+				class="w-px bg-ink-brand {isPlaying
+					? 'h-3.5 animate-soundbar motion-reduce:animate-none'
+					: 'h-1.5 opacity-40'}"
 			></span>
 			<span
-				class="w-0.5 bg-accent-cinnamon transition-all [animation-delay:180ms] {isPlaying
-					? 'h-2.5 animate-soundbar'
-					: 'h-1 opacity-45'}"
+				class="w-px bg-accent-cinnamon [animation-delay:180ms] {isPlaying
+					? 'h-2.5 animate-soundbar motion-reduce:animate-none'
+					: 'h-1 opacity-40'}"
 			></span>
 			<span
-				class="w-0.5 bg-ink-brand transition-all [animation-delay:340ms] {isPlaying
-					? 'h-3 animate-soundbar'
-					: 'h-2 opacity-45'}"
+				class="w-px bg-ink-brand [animation-delay:340ms] {isPlaying
+					? 'h-3 animate-soundbar motion-reduce:animate-none'
+					: 'h-2 opacity-40'}"
 			></span>
 			<span
-				class="w-0.5 bg-accent-cinnamon transition-all [animation-delay:120ms] {isPlaying
-					? 'h-2 animate-soundbar'
-					: 'h-1 opacity-45'}"
+				class="w-px bg-accent-cinnamon [animation-delay:120ms] {isPlaying
+					? 'h-2 animate-soundbar motion-reduce:animate-none'
+					: 'h-1 opacity-40'}"
 			></span>
 		</span>
 
-		<span class="hidden font-mono-tabular text-[11px] font-medium tracking-widest text-ink-secondary uppercase sm:inline">
-			{isPlaying ? 'Audio On' : 'Audio Paused'}
+		<span class="hidden font-editorial text-base text-ink-secondary italic sm:inline">
+			{isPlaying ? 'Musik menyala' : 'Musik dijeda'}
 		</span>
 	</button>
 </div>
+
+<style>
+	.audio-fab:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+</style>

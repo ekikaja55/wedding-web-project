@@ -1,9 +1,7 @@
 <script lang="ts">
 	/**
-	 * BackToTopFab — Floating Architectural "Back to Top" Action Button
-	 * Appears smoothly after scrolling past 400px.
-	 * Positioned at `bottom-20 right-4` on mobile (safely above the centered floating bottom dock)
-	 * and `md:bottom-6 md:right-5` on desktop (below the vertical sidebar navigation rail).
+	 * BackToTopFab — appears after 400px of scroll.
+	 * Mobile: above the bottom dock. Desktop: bottom-right, below the nav rail.
 	 */
 	import Icon from '#lib/components/icons/Icon.svelte';
 
@@ -18,24 +16,20 @@
 
 		handleScroll();
 		window.addEventListener('scroll', handleScroll, { passive: true });
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-		};
+		return () => window.removeEventListener('scroll', handleScroll);
 	});
 
 	function scrollToTop() {
 		if (typeof window === 'undefined') return;
 		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		window.scrollTo({
-			top: 0,
-			behavior: prefersReduced ? 'auto' : 'smooth'
-		});
+		window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
 	}
 </script>
 
 <div
-	class="fixed right-4 bottom-20 z-40 transition-all duration-300 md:right-5 md:bottom-6 {isVisible
-		? 'pointer-events-auto translate-y-0 opacity-100'
+	inert={!isVisible}
+	class="fixed right-4 bottom-20 z-40 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none md:right-5 md:bottom-6 {isVisible
+		? 'translate-y-0 opacity-100'
 		: 'pointer-events-none translate-y-3 opacity-0'}"
 >
 	<button
@@ -43,12 +37,16 @@
 		onclick={scrollToTop}
 		data-testid="back-to-top-fab"
 		aria-label="Kembali ke bagian atas halaman"
-		title="Kembali ke Atas"
-		class="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-ink-brand/50 bg-surface/98 px-3 py-2.5 text-ink-brand shadow-sm transition-colors hover:border-ink-brand hover:bg-ink-brand hover:text-surface active:translate-y-px"
+		title="Kembali ke atas"
+		class="top-fab group inline-flex size-11 items-center justify-center rounded-full border border-ink-brand/35 bg-surface/95 text-ink-brand transition-colors duration-500 hover:border-ink-brand hover:bg-ink-brand hover:text-surface"
 	>
-		<Icon name="arrow-up" size={19} />
-		<span class="hidden font-mono-tabular text-[11px] font-bold tracking-[0.18em] uppercase sm:inline">
-			Atas
-		</span>
+		<Icon name="arrow-up" size={16} />
 	</button>
 </div>
+
+<style>
+	.top-fab:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+</style>

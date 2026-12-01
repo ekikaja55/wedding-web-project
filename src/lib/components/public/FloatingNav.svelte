@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
-	 * FloatingNav — Mobile-First Adaptive Floating Navigation
-	 * - Mobile (< 768px): Centered floating bottom dock (`icon-only` with 44x44px tap targets).
-	 * - Desktop (>= 768px): Floating vertical sidebar rail on the right viewport edge.
-	 * - Conditional Admin Entry: Appends `/admin/overview` shield icon whenever `isAdmin === true`.
+	 * FloatingNav
+	 * - Mobile (< 768px): centered bottom dock, icon-only, 44px tap targets.
+	 * - Desktop (>= 768px): vertical rail on the right edge.
+	 * - Admin entry appended when `isAdmin === true`.
 	 */
 	import { resolve } from '$app/paths';
 	import Icon, { type IconName } from '#lib/components/icons/Icon.svelte';
@@ -44,15 +44,10 @@
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						activeSection = entry.target.id;
-					}
+					if (entry.isIntersecting) activeSection = entry.target.id;
 				}
 			},
-			{
-				rootMargin: '-30% 0px -55% 0px',
-				threshold: 0
-			}
+			{ rootMargin: '-30% 0px -55% 0px', threshold: 0 }
 		);
 
 		for (const el of elements) observer.observe(el);
@@ -60,12 +55,13 @@
 	});
 </script>
 
-<!-- Mobile Floating Bottom Dock (< 768px) -->
+<!-- Mobile dock -->
 <nav
 	aria-label="Navigasi utama undangan (Mobile)"
-	class="fixed bottom-3 left-1/2 z-40 -translate-x-1/2 md:hidden"
+	class="fixed left-1/2 z-40 -translate-x-1/2 md:hidden"
+	style="bottom: max(0.75rem, env(safe-area-inset-bottom));"
 >
-	<ul class="flex items-center gap-1 border border-ink-brand/45 bg-surface/98 px-2 py-1.5 shadow-sm">
+	<ul class="flex items-center gap-0.5 rounded-full border border-ink-brand/35 bg-surface/95 px-2 py-1">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
@@ -74,22 +70,28 @@
 					aria-label={item.label}
 					aria-current={isActive ? 'location' : undefined}
 					onclick={() => (activeSection = item.id)}
-					class="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors {isActive
-						? 'bg-ink-brand text-surface'
-						: 'text-ink-secondary hover:bg-subtle/60 hover:text-ink-primary'}"
+					class="nav-link relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors duration-300 {isActive
+						? 'text-ink-brand'
+						: 'text-ink-secondary/70 hover:text-ink-primary'}"
 				>
 					<Icon name={item.icon} size={19} />
+					<span
+						aria-hidden="true"
+						class="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
+							? 'opacity-100'
+							: 'opacity-0'}"
+					></span>
 				</a>
 			</li>
 		{/each}
 
 		{#if isAdmin}
-			<li class="border-l border-hairline pl-1">
+			<li class="ml-0.5 border-l border-hairline pl-1">
 				<a
 					href={resolve('/admin/overview')}
 					aria-label="Dashboard Admin"
 					data-testid="nav-admin-link-mobile"
-					class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
+					class="nav-link inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
 				>
 					<Icon name="shield" size={19} />
 				</a>
@@ -98,28 +100,33 @@
 	</ul>
 </nav>
 
-<!-- Desktop Floating Vertical Sidebar Rail (>= 768px) -->
+<!-- Desktop rail -->
 <nav
 	aria-label="Navigasi utama undangan (Desktop)"
 	class="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 md:block"
 >
-	<ul class="flex flex-col items-center gap-1.5 border border-ink-brand/40 bg-surface/98 p-2 shadow-sm">
+	<ul class="flex flex-col items-center gap-0.5 rounded-full border border-ink-brand/35 bg-surface/95 px-1 py-2">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
 				<a
 					href={item.href}
 					aria-label={item.label}
-					title={item.label}
 					aria-current={isActive ? 'location' : undefined}
 					onclick={() => (activeSection = item.id)}
-					class="group relative inline-flex min-h-11 min-w-11 items-center justify-center transition-colors {isActive
-						? 'bg-ink-brand text-surface'
-						: 'text-ink-secondary hover:bg-subtle/60 hover:text-ink-primary'}"
+					class="nav-link group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors duration-300 {isActive
+						? 'text-ink-brand'
+						: 'text-ink-secondary/70 hover:text-ink-primary'}"
 				>
 					<Icon name={item.icon} size={19} />
 					<span
-						class="pointer-events-none absolute right-full mr-3 hidden border border-hairline bg-surface px-2.5 py-1 font-mono-tabular text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-ink-primary uppercase shadow-2xs group-hover:block group-focus-visible:block"
+						aria-hidden="true"
+						class="absolute top-1/2 right-0.5 size-1 -translate-y-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
+							? 'opacity-100'
+							: 'opacity-0'}"
+					></span>
+					<span
+						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/25 bg-surface px-3 py-1 font-editorial text-base whitespace-nowrap text-ink-primary italic group-hover:block group-focus-visible:block"
 					>
 						{item.label}
 					</span>
@@ -128,17 +135,16 @@
 		{/each}
 
 		{#if isAdmin}
-			<li class="w-full border-t border-hairline pt-1.5">
+			<li class="mt-0.5 border-t border-hairline pt-0.5">
 				<a
 					href={resolve('/admin/overview')}
 					aria-label="Dashboard Admin"
-					title="Dashboard Admin"
 					data-testid="nav-admin-link-desktop"
-					class="group relative inline-flex min-h-11 min-w-11 items-center justify-center text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
+					class="nav-link group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
 				>
 					<Icon name="shield" size={19} />
 					<span
-						class="pointer-events-none absolute right-full mr-3 hidden border border-ink-brand bg-surface px-2.5 py-1 font-mono-tabular text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase shadow-2xs group-hover:block group-focus-visible:block"
+						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/25 bg-surface px-3 py-1 font-editorial text-base whitespace-nowrap text-ink-brand italic group-hover:block group-focus-visible:block"
 					>
 						Dashboard Admin
 					</span>
@@ -147,3 +153,10 @@
 		{/if}
 	</ul>
 </nav>
+
+<style>
+	.nav-link:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 2px;
+	}
+</style>
