@@ -1,11 +1,11 @@
 <script lang="ts">
 	/**
 	 * ScrollRibbon — High-Visibility 1:1 Pixel-Coordinate Flowing Architectural Bezier Curve
-	 * Renders a bold, noticeable Terracotta & Cinnamon calligraphy ribbon with a warm luminous
-	 * halo stroke, companion dashed thread, and double-ring glowing ink nib scrubbed by GSAP.
+	 * Driven by a direct viewport-tracked RAF scroll observer with monotonic Y-to-arc-length
+	 * binary search so the ribbon tip is always locked inside the user's active mobile or
+	 * desktop viewport from the very first pixel of scroll (#hero 00 through #gift 05).
 	 */
 	import { gsap } from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 	let containerEl = $state<HTMLDivElement | null>(null);
 	let primaryPathEl = $state<SVGPathElement | null>(null);
@@ -51,12 +51,49 @@
 	const primaryStrokeWidth = $derived(viewWidth < 640 ? 3.2 : 4.2);
 	const glowStrokeWidth = $derived(viewWidth < 640 ? 10 : 14);
 
-	// Measure true 1:1 container dimensions with ResizeObserver
-	$effect(() => {
-		if (typeof window === 'undefined' || !containerEl) return;
+	/**
+	 * Finds the exact arc length along the monotonic bezier path corresponding to a vertical Y coordinate.
+	 */
+	function findArcLengthForY(path: SVGPathElement, totalLen: number, targetY: number): number {
+		if (targetY <= 0) return 0;
+		if (targetY >= viewHeight) return totalLen;
 
-		const updateSize = () => {
-			if (!containerEl) return;
+		let low = 0;
+		let high = totalLen;
+		for (let i = 0; i < 10; i++) {
+			const mid = (low + high) * 0.5;
+			const pt = path.getPointAtLength(mid);
+			if (pt.y < targetY) {
+				low = mid;
+			} else {
+				high = mid;
+			}
+		}
+		return (low + high) * 0.5;
+	}
+
+	// Direct Viewport-Tracked RAF Loop + ResizeObserver (Immune to CurtainGate overflow:hidden)
+	$effect(() => {
+		if (
+			typeof window === 'undefined' ||
+			!containerEl ||
+			!primaryPathEl ||
+			!glowPathEl ||
+			!companionPathEl
+		) {
+			return;
+		}
+		void primaryD;
+
+		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let rafId = 0;
+		let lastScrollY = window.scrollY;
+		let lastTime = performance.now();
+
+		const syncRibbonToViewport = () => {
+			rafId = 0;
+			if (!containerEl || !primaryPathEl || !glowPathEl) return;
+
 			const rect = containerEl.getBoundingClientRect();
 			const nextW = Math.max(320, Math.round(rect.width));
 			const nextH = Math.max(1800, Math.round(rect.height));
@@ -64,36 +101,29 @@
 				viewWidth = nextW;
 				viewHeight = nextH;
 			}
-		};
 
-		updateSize();
-		const ro = new ResizeObserver(() => {
-			updateSize();
-		});
-		ro.observe(containerEl);
+			const totalLen = primaryPathEl.getTotalLength();
+			if (totalLen <= 0) return;
 
-		return () => {
-			ro.disconnect();
-		};
-	});
+			if (prefersReduced) {
+				gsap.set([primaryPathEl, glowPathEl], {
+					strokeDasharray: totalLen,
+					strokeDashoffset: 0
+				});
+				return;
+			}
 
-	// GSAP ScrollTrigger scrub for the high-visibility 1:1 bezier curve
-	$effect(() => {
-		if (typeof window === 'undefined' || !primaryPathEl || !glowPathEl || !companionPathEl) return;
-		void primaryD;
+			const vh = window.innerHeight || 800;
+			const scrollable = Math.max(1, rect.height - vh);
+			const scrolled = Math.max(0, -rect.top);
+			const scrollRatio = Math.max(0, Math.min(1, scrolled / scrollable));
 
-		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (prefersReduced) return;
+			// Target Y sits inside the active viewport focal plane (32% at top -> 100% at bottom)
+			const focalOffset = vh * (0.32 + scrollRatio * 0.68);
+			const targetY = Math.max(140, Math.min(rect.height, scrolled + focalOffset));
 
-		gsap.registerPlugin(ScrollTrigger);
-
-		const totalLen = primaryPathEl.getTotalLength();
-		if (totalLen <= 0) return;
-
-		const syncProgress = (progress: number) => {
-			if (!primaryPathEl || !glowPathEl) return;
-			const clamped = Math.max(0.06, Math.min(1, 0.06 + progress * 0.94));
-			const drawOffset = totalLen * (1 - clamped);
+			const drawnLen = findArcLengthForY(primaryPathEl, totalLen, targetY);
+			const drawOffset = Math.max(0, totalLen - drawnLen);
 
 			gsap.set([primaryPathEl, glowPathEl], {
 				strokeDasharray: totalLen,
@@ -101,36 +131,52 @@
 			});
 
 			if (nibGroupEl) {
-				const pt = primaryPathEl.getPointAtLength(clamped * totalLen);
+				const pt = primaryPathEl.getPointAtLength(drawnLen);
 				nibGroupEl.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+			}
+
+			// Velocity sway on companion thread (skipped when Lite Mode is active)
+			const isLiteMode =
+				document.documentElement.getAttribute('data-lite-mode') === 'true';
+			if (companionPathEl && !isLiteMode) {
+				const now = performance.now();
+				const dt = Math.max(16, now - lastTime);
+				const dy = window.scrollY - lastScrollY;
+				lastScrollY = window.scrollY;
+				lastTime = now;
+
+				const velocity = Math.max(-2200, Math.min(2200, (dy / dt) * 1000));
+				const swayX = (velocity / 2200) * 14;
+				gsap.to(companionPathEl, {
+					x: swayX,
+					duration: 0.42,
+					ease: 'power2.out',
+					overwrite: 'auto'
+				});
 			}
 		};
 
-		syncProgress(0);
-
-		const trigger = ScrollTrigger.create({
-			trigger: document.documentElement,
-			start: 'top top',
-			end: 'bottom bottom',
-			scrub: 0.5,
-			onUpdate: (self) => {
-				syncProgress(self.progress);
-
-				if (companionPathEl) {
-					const velocity = Math.max(-2200, Math.min(2200, self.getVelocity()));
-					const swayX = (velocity / 2200) * 18;
-					gsap.to(companionPathEl, {
-						x: swayX,
-						duration: 0.48,
-						ease: 'power2.out',
-						overwrite: 'auto'
-					});
-				}
+		const scheduleSync = () => {
+			if (rafId === 0) {
+				rafId = window.requestAnimationFrame(syncRibbonToViewport);
 			}
+		};
+
+		syncRibbonToViewport();
+
+		const ro = new ResizeObserver(() => {
+			scheduleSync();
 		});
+		ro.observe(containerEl);
+
+		window.addEventListener('scroll', scheduleSync, { passive: true });
+		window.addEventListener('resize', scheduleSync, { passive: true });
 
 		return () => {
-			trigger.kill();
+			if (rafId !== 0) window.cancelAnimationFrame(rafId);
+			ro.disconnect();
+			window.removeEventListener('scroll', scheduleSync);
+			window.removeEventListener('resize', scheduleSync);
 		};
 	});
 </script>
@@ -200,7 +246,7 @@
 		/>
 
 		<!-- Double-Ring Luminous Ink Node at the Active Curve Tip -->
-		<g bind:this={nibGroupEl} transform="translate({viewWidth * 0.88}, 120)">
+		<g bind:this={nibGroupEl} transform="translate({viewWidth * 0.88}, 140)">
 			<circle r="13" fill="#BA6F4D" fill-opacity="0.22" />
 			<circle r="8" fill="#FAF6F0" stroke="#8E412E" stroke-width="2.2" />
 			<circle r="3.5" fill="#8E412E" />

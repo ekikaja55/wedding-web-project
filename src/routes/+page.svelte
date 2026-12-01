@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { COUPLE, EVENT, SITE } from '#lib/constants.ts';
-	import MonogramCrest from '#lib/components/icons/MonogramCrest.svelte';
 	import AudioFab from '#lib/components/public/AudioFab.svelte';
+	import PerformanceLiteBadge from '#lib/components/public/PerformanceLiteBadge.svelte';
 	import BackToTopFab from '#lib/components/public/BackToTopFab.svelte';
 	import CurtainGate from '#lib/components/public/CurtainGate.svelte';
 	import ScrollRibbon from '#lib/components/public/ScrollRibbon.svelte';
@@ -93,6 +93,7 @@
 		: 'pointer-events-none invisible opacity-0'}
 >
 	<AudioFab bind:this={audioController} />
+	<PerformanceLiteBadge />
 	<FloatingNav isAdmin={data.isAdmin} />
 	<BackToTopFab />
 </div>
@@ -124,23 +125,27 @@
 	<GiftSection />
 </main>
 
-<footer class="relative z-10 border-t border-ink-brand/30 bg-surface/85 px-4 pt-14 pb-28 text-center sm:px-8 md:pb-16">
-	<div class="mx-auto flex max-w-2xl flex-col items-center">
-		<MonogramCrest size="sm" showRing={false} />
+	<footer class="relative z-10 border-t border-ink-brand/30 bg-surface/85 px-4 pt-14 pb-28 text-center sm:px-8 md:pb-16">
+		<div class="mx-auto flex max-w-2xl flex-col items-center">
+			<div class="flex items-center gap-3" aria-hidden="true">
+				<span class="h-px w-12 bg-ink-brand/45"></span>
+				<span class="h-2 w-2 rotate-45 border border-ink-brand bg-accent-cinnamon/35"></span>
+				<span class="h-px w-12 bg-ink-brand/45"></span>
+			</div>
 
-		<p class="mt-6 font-editorial-italic text-2xl font-medium text-ink-primary sm:text-3xl">
-			Terima kasih atas doa restu dan kehadiran Anda
-		</p>
+			<p class="mt-5 font-editorial-italic text-2xl font-medium text-ink-primary sm:text-3xl">
+				Terima kasih atas doa restu dan kehadiran Anda
+			</p>
 
-		<p class="mt-2 font-display-title text-xl font-semibold tracking-wider text-ink-brand uppercase">
-			{COUPLE.groom.fullName} &amp; {COUPLE.bride.fullName}
-		</p>
+			<p class="mt-2 font-display-title text-xl font-semibold tracking-wider text-ink-brand uppercase">
+				{COUPLE.groom.fullName} &amp; {COUPLE.bride.fullName}
+			</p>
 
-		<div class="my-5 h-0.5 w-16 bg-accent-cinnamon" aria-hidden="true"></div>
+			<div class="my-5 h-0.5 w-16 bg-accent-cinnamon" aria-hidden="true"></div>
 
-		<p class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase sm:text-[13px]">
-			{EVENT.displayDate} / {EVENT.venue.city}
-		</p>
-	</div>
-</footer>
+			<p class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-primary uppercase sm:text-[13px]">
+				{EVENT.displayDate} / {EVENT.venue.city}
+			</p>
+		</div>
+	</footer>
 </div>

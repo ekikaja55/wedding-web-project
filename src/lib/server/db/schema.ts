@@ -5,7 +5,8 @@ export const guestComment = pgTable(
 	{
 		id: serial('id').primaryKey(),
 		senderName: text('sender_name').notNull(),
-		message: text('message').notNull(),
+		attendance: text('attendance').notNull().default('hadir'),
+		message: text('message').notNull().default(''),
 		orderIndex: integer('order_index').notNull().default(0),
 		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 	},

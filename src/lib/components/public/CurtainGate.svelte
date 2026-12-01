@@ -8,7 +8,6 @@
 	import { gsap } from 'gsap';
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
-	import MonogramCrest from '#lib/components/icons/MonogramCrest.svelte';
 
 	interface Props {
 		guestName: string | null;
@@ -115,12 +114,12 @@
 
 		let cancelled = false;
 		const startTime = performance.now();
-		const minDuration = 720;
+		const minDuration = 1700;
 
 		const tickInterval = setInterval(() => {
 			if (cancelled || isReady) return;
 			const elapsed = performance.now() - startTime;
-			const target = Math.min(92, Math.floor((elapsed / minDuration) * 92));
+			const target = Math.min(96, Math.floor((elapsed / minDuration) * 96));
 			if (target > progress) progress = target;
 		}, 35);
 
@@ -130,7 +129,7 @@
 				: Promise.resolve();
 
 		const minWaitPromise = new Promise<void>((resolve) => setTimeout(resolve, minDuration));
-		const maxCeilingPromise = new Promise<void>((resolve) => setTimeout(resolve, 1150));
+		const maxCeilingPromise = new Promise<void>((resolve) => setTimeout(resolve, 2400));
 
 		void Promise.race([Promise.all([fontsPromise, minWaitPromise]), maxCeilingPromise]).then(
 			() => {
@@ -245,7 +244,7 @@
 				border-b-2 border-ink-brand bg-surface px-4 py-4 sm:px-8 sm:py-6 lg:px-14
 			"
 		>
-			<!-- High-Clarity Pinterest Artwork Layer: Full-Bleed Terracotta & Dry Sage Watercolor Wash (asset_overlay_3) -->
+			<!-- Softened Classic Analog Grain Backdrop Layer (asset_overlay_3 blended + classic film grain) -->
 			<div
 				bind:this={artworkBackdropEl}
 				aria-hidden="true"
@@ -258,15 +257,33 @@
 						alt=""
 						fetchpriority="high"
 						decoding="async"
-						class="h-full w-full object-cover object-center opacity-82 contrast-[1.06] mix-blend-multiply sm:opacity-85"
+						class="h-full w-full scale-[1.01] object-cover object-center opacity-54 blur-[0.45px] contrast-[0.95] sepia-[0.1] mix-blend-multiply sm:opacity-58"
 					/>
 				</picture>
 
-				<!-- Whisper-thin Center Wash so the artwork flows visibly behind translucent containers -->
+				<!-- Soft Warm Linen Veil so background artwork feels muted ("saru") and classic -->
 				<div
 					class="absolute inset-0"
-					style="background: radial-gradient(circle at 50% 48%, rgba(250, 246, 240, 0.28) 0%, rgba(250, 246, 240, 0.12) 52%, rgba(244, 236, 226, 0.02) 100%);"
+					style="background: radial-gradient(circle at 50% 48%, rgba(250, 246, 240, 0.46) 0%, rgba(244, 236, 226, 0.32) 55%, rgba(244, 236, 226, 0.22) 100%);"
 				></div>
+
+				<!-- Soft Classic Film Grain Texture (SVG Fractal Noise + Fine Halftone Grain) -->
+				<svg
+					class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22] mix-blend-multiply"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<filter id="curtain-classic-film-noise">
+						<feTurbulence
+							type="fractalNoise"
+							baseFrequency="0.8"
+							numOctaves="3"
+							stitchTiles="stitch"
+						/>
+						<feColorMatrix type="saturate" values="0" />
+					</filter>
+					<rect width="100%" height="100%" filter="url(#curtain-classic-film-noise)" />
+				</svg>
+				<div class="classic-film-grain pointer-events-none absolute inset-0 opacity-75"></div>
 			</div>
 
 			<!-- Outer Architectural Swiss Hairline Frame -->
@@ -293,13 +310,9 @@
 				bind:this={ticketContentEl}
 				class="relative z-10 mx-auto my-auto flex w-full max-w-5xl flex-col items-center px-2 py-2 text-center"
 			>
-				<div data-curtain-fade class="hidden sm:block">
-					<MonogramCrest size="sm" showRing={true} />
-				</div>
-
 				<div
 					data-curtain-fade
-					class="mt-1 inline-flex items-center gap-2 border border-ink-brand/50 bg-surface/60 px-4 py-1 shadow-2xs backdrop-blur-[3px] sm:mt-2.5"
+					class="inline-flex items-center gap-2 border border-ink-brand/50 bg-surface/65 px-4 py-1 shadow-2xs backdrop-blur-[3px]"
 				>
 					<span class="h-1.5 w-1.5 bg-ink-brand" aria-hidden="true"></span>
 					<p class="font-mono-tabular text-xs font-bold tracking-[0.26em] text-ink-brand uppercase sm:text-[13px]">

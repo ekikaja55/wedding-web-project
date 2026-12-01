@@ -110,9 +110,9 @@
 		</div>
 	{/if}
 
-	<!-- 3 Key Metric Cards -->
-	<div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-		<div class="arch-card p-6">
+	<!-- 4 Key Metric Cards (Visits, Unique, Hadir, Tidak Hadir) -->
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<div class="arch-card p-5 sm:p-6">
 			<div class="flex items-center justify-between text-ink-secondary">
 				<span class="font-mono-tabular text-xs tracking-[0.18em] uppercase">Total Kunjungan</span>
 				<Icon name="home" size={18} class="text-ink-brand" />
@@ -128,7 +128,7 @@
 			</p>
 		</div>
 
-		<div class="arch-card p-6">
+		<div class="arch-card p-5 sm:p-6">
 			<div class="flex items-center justify-between text-ink-secondary">
 				<span class="font-mono-tabular text-xs tracking-[0.18em] uppercase">Pengunjung Unik</span>
 				<Icon name="shield" size={18} class="text-ink-brand" />
@@ -144,19 +144,47 @@
 			</p>
 		</div>
 
-		<div class="arch-card p-6">
-			<div class="flex items-center justify-between text-ink-secondary">
-				<span class="font-mono-tabular text-xs tracking-[0.18em] uppercase">Total Ucapan Tamu</span>
-				<Icon name="chat" size={18} class="text-ink-brand" />
+		<div class="arch-card border-status-success/45 p-5 sm:p-6">
+			<div class="flex items-center justify-between text-status-success">
+				<span class="font-mono-tabular text-xs font-semibold tracking-[0.18em] uppercase">
+					Konfirmasi Hadir
+				</span>
+				<Icon name="check" size={18} class="text-status-success" />
 			</div>
 			<p
-				data-testid="metric-total-comments"
-				class="mt-3 font-mono-tabular text-4xl font-semibold text-ink-primary"
+				data-testid="metric-total-hadir"
+				class="mt-3 font-mono-tabular text-4xl font-semibold text-status-success"
 			>
-				{data.totalComments}
+				{data.totalHadir}
 			</p>
 			<p class="mt-1 text-xs text-ink-secondary">
-				Tersimpan di database PostgreSQL
+				Tamu memilih &ldquo;Ya, Insyaallah Hadir&rdquo;
+			</p>
+		</div>
+
+		<div class="arch-card p-5 sm:p-6">
+			<div class="flex items-center justify-between text-ink-secondary">
+				<span class="font-mono-tabular text-xs tracking-[0.18em] uppercase">
+					Tidak Hadir / Total RSVP
+				</span>
+				<Icon name="chat" size={18} class="text-ink-brand" />
+			</div>
+			<div class="mt-3 flex items-baseline gap-2.5">
+				<p
+					data-testid="metric-total-tidak-hadir"
+					class="font-mono-tabular text-4xl font-semibold text-ink-primary"
+				>
+					{data.totalTidakHadir}
+				</p>
+				<span
+					data-testid="metric-total-comments"
+					class="font-mono-tabular text-xs text-ink-secondary"
+				>
+					/ {data.totalComments} Total Konfirmasi
+				</span>
+			</div>
+			<p class="mt-1 text-xs text-ink-secondary">
+				Tamu berhalangan hadir dari total RSVP
 			</p>
 		</div>
 	</div>
@@ -216,12 +244,12 @@
 			</div>
 		</section>
 
-		<!-- Latest 5 Guest Wishes (6 Cols) -->
+		<!-- Latest 5 Guest Wishes & RSVPs (6 Cols) -->
 		<section class="arch-card flex flex-col justify-between p-6 lg:col-span-6">
 			<div>
 				<div class="flex items-center justify-between border-b border-hairline pb-3">
 					<h2 class="font-display-title text-xl font-semibold text-ink-primary">
-						Ucapan Tamu Terbaru
+						Konfirmasi Kehadiran &amp; Ucapan Terbaru
 					</h2>
 					<span class="font-mono-tabular text-xs text-ink-secondary">
 						5 Terakhir
@@ -230,23 +258,39 @@
 
 				{#if data.latestComments.length === 0}
 					<div class="py-10 text-center text-xs text-ink-secondary">
-						Belum ada ucapan yang masuk.
+						Belum ada konfirmasi kehadiran atau ucapan yang masuk.
 					</div>
 				{:else}
 					<ul class="mt-4 divide-y divide-hairline">
 						{#each data.latestComments as item (item.id)}
 							<li class="py-3">
-								<div class="flex items-center justify-between gap-2">
-									<span class="font-display-title text-sm font-semibold text-ink-primary">
-										{item.senderName}
-									</span>
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<div class="flex items-center gap-2">
+										<span class="font-display-title text-sm font-semibold text-ink-primary">
+											{item.senderName}
+										</span>
+										<span
+											class="border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold tracking-wider uppercase {item.attendance ===
+											'tidak_hadir'
+												? 'border-ink-brand/40 bg-subtle/60 text-ink-secondary'
+												: 'border-status-success/45 bg-status-success/10 text-status-success'}"
+										>
+											{item.attendance === 'tidak_hadir' ? 'Tidak Hadir' : 'Hadir'}
+										</span>
+									</div>
 									<span class="font-mono-tabular text-[11px] text-ink-secondary">
 										{formatDateTime(item.createdAt)}
 									</span>
 								</div>
-								<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">
-									{item.message}
-								</p>
+								{#if item.message.trim().length > 0}
+									<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+										{item.message}
+									</p>
+								{:else}
+									<p class="mt-1 font-editorial-italic text-xs text-ink-secondary/80">
+										Hanya konfirmasi kehadiran (tanpa pesan ucapan)
+									</p>
+								{/if}
 							</li>
 						{/each}
 					</ul>
@@ -258,7 +302,7 @@
 					href={resolve('/admin/comments')}
 					class="inline-flex min-h-11 items-center gap-2 font-mono-tabular text-xs font-medium tracking-[0.16em] text-accent-cinnamon-text uppercase hover:text-ink-primary"
 				>
-					<span>Kelola &amp; Urutkan Semua Ucapan</span>
+					<span>Kelola Semua Kehadiran &amp; Ucapan</span>
 					<Icon name="arrow-right" size={15} />
 				</a>
 			</div>

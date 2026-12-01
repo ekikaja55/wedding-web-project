@@ -57,9 +57,12 @@ export const GIFT = {
 	accountHolder: 'Alkindi Abdillah Kahfi'
 } as const;
 
+export type AttendanceStatus = 'hadir' | 'tidak_hadir';
+
 export interface CommentItem {
 	id: number;
 	senderName: string;
+	attendance: AttendanceStatus;
 	message: string;
 	orderIndex: number;
 	createdAt: string;

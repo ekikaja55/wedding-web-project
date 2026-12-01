@@ -1,8 +1,8 @@
-import { asc, count, desc } from 'drizzle-orm';
+import { asc, count, desc, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
 import { getCommentLockStatus, recordProductionVisit } from '#lib/server/redis.ts';
-import { GUESTBOOK } from '#lib/constants.ts';
+import { GUESTBOOK, type AttendanceStatus } from '#lib/constants.ts';
 import { parseGuestName } from '#lib/utils/guest-query.ts';
 import { createLogger } from '#lib/utils/logger.ts';
 import type { PageServerLoad } from './$types';
@@ -79,23 +79,30 @@ export const load: PageServerLoad = async ({
 		getCommentLockStatus(clientIp),
 		(async () => {
 			try {
+				const hasMessageFilter = sql`length(trim(${guestComment.message})) > 0`;
 				const [rows, totalRows] = await Promise.all([
 					db
 						.select()
 						.from(guestComment)
+						.where(hasMessageFilter)
 						.orderBy(asc(guestComment.orderIndex), desc(guestComment.createdAt))
 						.limit(GUESTBOOK.pageSize),
-					db.select({ value: count() }).from(guestComment)
+					db.select({ value: count() }).from(guestComment).where(hasMessageFilter)
 				]);
 
 				return {
-					initialComments: rows.map((row) => ({
-						id: row.id,
-						senderName: row.senderName,
-						message: row.message,
-						orderIndex: row.orderIndex,
-						createdAt: row.createdAt.toISOString()
-					})),
+					initialComments: rows.map((row) => {
+						const attendance: AttendanceStatus =
+							row.attendance === 'tidak_hadir' ? 'tidak_hadir' : 'hadir';
+						return {
+							id: row.id,
+							senderName: row.senderName,
+							attendance,
+							message: row.message,
+							orderIndex: row.orderIndex,
+							createdAt: row.createdAt.toISOString()
+						};
+					}),
 					totalComments: Number(totalRows[0]?.value ?? 0),
 					commentsError: false
 				};

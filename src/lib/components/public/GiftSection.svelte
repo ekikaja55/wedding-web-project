@@ -173,7 +173,6 @@
 		<div class="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end">
 			<div>
 				<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
-					<span class="arch-section-dot" aria-hidden="true"></span>
 					<span>05 / WEDDING GIFT</span>
 				</span>
 				<h2
@@ -191,7 +190,7 @@
 		</div>
 		<div bind:this={headerLineEl} class="h-px w-full bg-ink-brand/35" aria-hidden="true"></div>
 
-		<!-- Asymmetric Editorial Gift Container -->
+		<!-- Asymmetric Editorial Gift Container (Typography-Driven without Gift Box Icon) -->
 		<div class="mx-auto mt-10 max-w-3xl">
 			<div
 				bind:this={cardEl}
@@ -202,11 +201,21 @@
 				</div>
 
 				<div class="relative z-10 flex flex-col items-center text-center">
-					<span class="flex h-13 w-13 items-center justify-center border border-ink-brand/35 bg-subtle/60 text-ink-brand">
-						<Icon name="present" size={24} />
-					</span>
+					<div class="flex items-center gap-3">
+						<span class="h-px w-10 bg-ink-brand/45 sm:w-14" aria-hidden="true"></span>
+						<span class="font-mono-tabular text-xs font-bold tracking-[0.24em] text-ink-brand uppercase sm:text-[13px]">
+							DIGITAL ENVELOPE
+						</span>
+						<span class="h-px w-10 bg-ink-brand/45 sm:w-14" aria-hidden="true"></span>
+					</div>
 
-					<p class="mt-5 max-w-xl text-base leading-relaxed font-medium text-ink-primary sm:text-lg">
+					<p class="mt-4 max-w-xl font-editorial-italic text-2xl leading-snug font-semibold text-ink-primary sm:text-3xl">
+						&ldquo;Kehadiran dan doa restu Anda merupakan karunia terindah bagi pernikahan kami.&rdquo;
+					</p>
+
+					<div class="my-4 h-0.5 w-16 bg-accent-cinnamon" aria-hidden="true"></div>
+
+					<p class="max-w-xl text-base leading-relaxed font-medium text-ink-secondary sm:text-lg">
 						{GIFT.intro}
 					</p>
 

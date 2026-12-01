@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
-import { asc, count, desc } from 'drizzle-orm';
+import { asc, count, desc, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
 import { consumeCommentAttempt, getCommentLockStatus } from '#lib/server/redis.ts';
-import { GUESTBOOK } from '#lib/constants.ts';
+import { GUESTBOOK, type AttendanceStatus } from '#lib/constants.ts';
 import { createLogger } from '#lib/utils/logger.ts';
 import type { RequestHandler } from './$types';
 
@@ -40,23 +40,30 @@ export const GET: RequestHandler = async ({ url }) => {
 			: GUESTBOOK.pageSize;
 
 	try {
+		const hasMessageFilter = sql`length(trim(${guestComment.message})) > 0`;
 		const [rows, totalRows] = await Promise.all([
 			db
 				.select()
 				.from(guestComment)
+				.where(hasMessageFilter)
 				.orderBy(asc(guestComment.orderIndex), desc(guestComment.createdAt))
 				.limit(limit)
 				.offset(offset),
-			db.select({ value: count() }).from(guestComment)
+			db.select({ value: count() }).from(guestComment).where(hasMessageFilter)
 		]);
 
-		const items = rows.map((row) => ({
-			id: row.id,
-			senderName: row.senderName,
-			message: row.message,
-			orderIndex: row.orderIndex,
-			createdAt: row.createdAt.toISOString()
-		}));
+		const items = rows.map((row) => {
+			const attendance: AttendanceStatus =
+				row.attendance === 'tidak_hadir' ? 'tidak_hadir' : 'hadir';
+			return {
+				id: row.id,
+				senderName: row.senderName,
+				attendance,
+				message: row.message,
+				orderIndex: row.orderIndex,
+				createdAt: row.createdAt.toISOString()
+			};
+		});
 
 		return json({
 			items,
@@ -75,7 +82,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	if (currentLock.locked) {
 		return json(
 			{
-				error: 'Batas pengiriman ucapan tercapai. Silakan tunggu hingga hitung mundur selesai.',
+				error: 'Batas pengiriman tercapai. Silakan tunggu hingga hitung mundur selesai.',
 				retryAfterSeconds: currentLock.retryAfterSeconds
 			},
 			{ status: 429 }
@@ -91,19 +98,28 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 
 	const senderName = sanitizeText(body.senderName, GUESTBOOK.maxNameLength);
 	const message = sanitizeText(body.message, GUESTBOOK.maxMessageLength);
+	const rawAttendance = body.attendance;
+	const attendance: AttendanceStatus =
+		rawAttendance === 'tidak_hadir' ? 'tidak_hadir' : 'hadir';
 
 	if (senderName.length < 2) {
-		return json({ error: 'Nama pengirim minimal 2 karakter.', field: 'senderName' }, { status: 400 });
+		return json({ error: 'Nama tamu minimal 2 karakter.', field: 'senderName' }, { status: 400 });
 	}
-	if (message.length < 3) {
-		return json({ error: 'Isi ucapan minimal 3 karakter.', field: 'message' }, { status: 400 });
+	if (message.length > 0 && message.length < 3) {
+		return json(
+			{
+				error: 'Isi ucapan minimal 3 karakter (atau kosongkan jika hanya konfirmasi kehadiran).',
+				field: 'message'
+			},
+			{ status: 400 }
+		);
 	}
 
 	const attemptLock = await consumeCommentAttempt(clientIp);
 	if (attemptLock.locked) {
 		return json(
 			{
-				error: 'Anda telah mengirim 4 ucapan. Pengiriman dinonaktifkan sementara selama 10 menit.',
+				error: 'Anda telah mengirim 4 konfirmasi/ucapan. Pengiriman dinonaktifkan sementara selama 10 menit.',
 				retryAfterSeconds: attemptLock.retryAfterSeconds
 			},
 			{ status: 429 }
@@ -115,18 +131,28 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			.insert(guestComment)
 			.values({
 				senderName,
+				attendance,
 				message,
 				orderIndex: 0
 			})
 			.returning();
 
-		log.info('New guest comment created', { id: inserted.id, senderName: inserted.senderName });
+		log.info('New guest RSVP/comment created', {
+			id: inserted.id,
+			senderName: inserted.senderName,
+			attendance: inserted.attendance,
+			hasMessage: inserted.message.length > 0
+		});
+
+		const savedAttendance: AttendanceStatus =
+			inserted.attendance === 'tidak_hadir' ? 'tidak_hadir' : 'hadir';
 
 		return json(
 			{
 				item: {
 					id: inserted.id,
 					senderName: inserted.senderName,
+					attendance: savedAttendance,
 					message: inserted.message,
 					orderIndex: inserted.orderIndex,
 					createdAt: inserted.createdAt.toISOString()
@@ -137,6 +163,6 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		);
 	} catch (error) {
 		log.error('POST /api/comments insert failed', error);
-		return json({ error: 'Gagal menyimpan ucapan ke database. Silakan coba lagi.' }, { status: 500 });
+		return json({ error: 'Gagal menyimpan data ke database. Silakan coba lagi.' }, { status: 500 });
 	}
 };

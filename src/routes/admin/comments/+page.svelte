@@ -37,16 +37,24 @@
 		}
 	}
 
-	function buildPageHref(pageNum: number): string {
+	function buildFilterHref(
+		attendance: 'all' | 'hadir' | 'tidak_hadir',
+		pageNum = 1
+	): string {
 		const parts: string[] = [];
 		if (data.query) parts.push(`q=${encodeURIComponent(data.query)}`);
+		if (attendance !== 'all') parts.push(`attendance=${attendance}`);
 		if (pageNum > 1) parts.push(`page=${pageNum}`);
 		return parts.length > 0 ? `/admin/comments?${parts.join('&')}` : '/admin/comments';
+	}
+
+	function buildPageHref(pageNum: number): string {
+		return buildFilterHref(data.attendanceFilter, pageNum);
 	}
 </script>
 
 <svelte:head>
-	<title>Moderasi Ucapan / Admin {SITE.title}</title>
+	<title>Kehadiran &amp; Moderasi Ucapan / Admin {SITE.title}</title>
 </svelte:head>
 
 <div class="space-y-8">
@@ -54,62 +62,107 @@
 	<div class="flex flex-col justify-between gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end">
 		<div>
 			<span class="font-mono-tabular text-xs font-medium tracking-[0.22em] text-ink-brand uppercase">
-				03 / GUESTBOOK MODERATION
+				03 / RSVP &amp; GUESTBOOK MODERATION
 			</span>
 			<h1 class="mt-1 font-display-title text-3xl font-semibold text-ink-primary">
-				Moderasi &amp; Urutan Ucapan Tamu
+				Daftar Kehadiran (RSVP) &amp; Ucapan Tamu
 			</h1>
 			<p class="mt-1 text-xs text-ink-secondary">
-				Urutan tampil di halaman publik ditentukan oleh nilai <code class="font-mono-tabular">order_index</code>
-				terkecil terlebih dahulu, diikuti tanggal terbaru.
+				Menampilkan seluruh konfirmasi kehadiran tamu (termasuk yang tidak menulis ucapan). Urutan ucapan di halaman publik diatur lewat <code class="font-mono-tabular">order_index</code>.
 			</p>
 		</div>
 
-		<span class="border border-hairline bg-surface px-3.5 py-1.5 font-mono-tabular text-xs font-medium text-ink-primary">
-			Total: {data.totalItems} Ucapan
-		</span>
-	</div>
-
-	<!-- Search & Filter Bar -->
-	<form method="GET" action={resolve('/admin/comments')} class="arch-card flex flex-col gap-3 p-4 sm:flex-row">
-		<div class="relative flex-1">
-			<label for="comment-search-input" class="sr-only">Cari nama pengirim atau isi ucapan</label>
-			<input
-				id="comment-search-input"
-				name="q"
-				type="search"
-				bind:value={searchInput}
-				placeholder="Cari berdasarkan nama pengirim atau kata kunci ucapan..."
-				data-testid="admin-comments-search-input"
-				class="min-h-11 w-full border border-hairline bg-canvas/60 pr-4 pl-10 text-sm text-ink-primary placeholder:text-ink-secondary/60 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
-			/>
-			<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-secondary">
-				<Icon name="search" size={17} />
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="border border-status-success/45 bg-status-success/10 px-3 py-1.5 font-mono-tabular text-xs font-semibold text-status-success">
+				Hadir: {data.counts.hadir}
+			</span>
+			<span class="border border-ink-brand/40 bg-subtle/60 px-3 py-1.5 font-mono-tabular text-xs font-semibold text-ink-secondary">
+				Tidak Hadir: {data.counts.tidakHadir}
+			</span>
+			<span class="border border-hairline bg-surface px-3.5 py-1.5 font-mono-tabular text-xs font-medium text-ink-primary">
+				Total: {data.counts.all}
 			</span>
 		</div>
+	</div>
 
-		<div class="flex items-center gap-2">
-			<button
-				type="submit"
-				class="inline-flex min-h-11 items-center justify-center gap-2 bg-ink-brand px-5 py-2 text-xs font-medium tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
+	<!-- Attendance Filter Tabs + Search Bar -->
+	<div class="space-y-3">
+		<div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter status kehadiran">
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={buildFilterHref('all', 1)}
+				data-testid="filter-attendance-all"
+				class="inline-flex min-h-10 items-center gap-2 border px-4 py-2 font-mono-tabular text-xs font-semibold tracking-wider uppercase transition-colors {data.attendanceFilter ===
+				'all'
+					? 'border-ink-brand bg-ink-brand text-surface'
+					: 'border-hairline bg-surface text-ink-primary hover:border-ink-brand'}"
 			>
-				<Icon name="search" size={16} />
-				<span>Filter</span>
-			</button>
-
-			{#if data.query}
-				<a
-					href={resolve('/admin/comments')}
-					onclick={() => {
-						searchInput = '';
-					}}
-					class="inline-flex min-h-11 items-center justify-center border border-hairline bg-canvas px-4 py-2 text-xs font-medium tracking-[0.14em] text-ink-secondary uppercase hover:border-ink-primary hover:text-ink-primary"
-				>
-					Reset
-				</a>
-			{/if}
+				<span>Semua ({data.counts.all})</span>
+			</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={buildFilterHref('hadir', 1)}
+				data-testid="filter-attendance-hadir"
+				class="inline-flex min-h-10 items-center gap-2 border px-4 py-2 font-mono-tabular text-xs font-semibold tracking-wider uppercase transition-colors {data.attendanceFilter ===
+				'hadir'
+					? 'border-status-success bg-status-success text-surface'
+					: 'border-hairline bg-surface text-status-success hover:border-status-success'}"
+			>
+				<span>Hadir ({data.counts.hadir})</span>
+			</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={buildFilterHref('tidak_hadir', 1)}
+				data-testid="filter-attendance-tidak-hadir"
+				class="inline-flex min-h-10 items-center gap-2 border px-4 py-2 font-mono-tabular text-xs font-semibold tracking-wider uppercase transition-colors {data.attendanceFilter ===
+				'tidak_hadir'
+					? 'border-ink-brand bg-ink-brand text-surface'
+					: 'border-hairline bg-surface text-ink-secondary hover:border-ink-brand'}"
+			>
+				<span>Tidak Hadir ({data.counts.tidakHadir})</span>
+			</a>
 		</div>
-	</form>
+
+		<form method="GET" action={resolve('/admin/comments')} class="arch-card flex flex-col gap-3 p-4 sm:flex-row">
+			{#if data.attendanceFilter !== 'all'}
+				<input type="hidden" name="attendance" value={data.attendanceFilter} />
+			{/if}
+			<div class="relative flex-1">
+				<label for="comment-search-input" class="sr-only">Cari nama tamu atau isi ucapan</label>
+				<input
+					id="comment-search-input"
+					name="q"
+					type="search"
+					bind:value={searchInput}
+					placeholder="Cari berdasarkan nama tamu atau kata kunci ucapan..."
+					data-testid="admin-comments-search-input"
+					class="min-h-11 w-full border border-hairline bg-canvas/60 pr-4 pl-10 text-sm text-ink-primary placeholder:text-ink-secondary/60 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
+				/>
+				<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-secondary">
+					<Icon name="search" size={17} />
+				</span>
+			</div>
+
+			<div class="flex items-center gap-2">
+				<button
+					type="submit"
+					class="inline-flex min-h-11 items-center justify-center gap-2 bg-ink-brand px-5 py-2 text-xs font-medium tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
+				>
+					<Icon name="search" size={16} />
+					<span>Cari</span>
+				</button>
+
+				{#if data.query || data.attendanceFilter !== 'all'}
+					<a
+						href={resolve('/admin/comments')}
+						onclick={() => {
+							searchInput = '';
+						}}
+						class="inline-flex min-h-11 items-center justify-center border border-hairline bg-canvas px-4 py-2 text-xs font-medium tracking-[0.14em] text-ink-secondary uppercase hover:border-ink-primary hover:text-ink-primary"
+					>
+						Reset
+					</a>
+				{/if}
+			</div>
+		</form>
+	</div>
 
 	<!-- Comments List / Table -->
 	{#if data.comments.length === 0}
@@ -135,6 +188,14 @@
 							>
 								Order #{item.orderIndex}
 							</span>
+							<span
+								class="border px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold tracking-wider uppercase {item.attendance ===
+								'tidak_hadir'
+									? 'border-ink-brand/40 bg-subtle/65 text-ink-secondary'
+									: 'border-status-success/45 bg-status-success/10 text-status-success'}"
+							>
+								{item.attendance === 'tidak_hadir' ? 'Tidak Hadir' : 'Hadir'}
+							</span>
 							<h2 class="font-display-title text-base font-semibold text-ink-primary">
 								{item.senderName}
 							</h2>
@@ -143,9 +204,15 @@
 							</span>
 						</div>
 
-						<p class="mt-2 text-sm leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary">
-							{item.message}
-						</p>
+						{#if item.message.trim().length > 0}
+							<p class="mt-2 text-sm leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary">
+								{item.message}
+							</p>
+						{:else}
+							<p class="mt-2 font-editorial-italic text-sm text-ink-secondary">
+								Hanya konfirmasi kehadiran (tanpa pesan ucapan)
+							</p>
+						{/if}
 					</div>
 
 					<!-- Reorder & Delete Controls -->

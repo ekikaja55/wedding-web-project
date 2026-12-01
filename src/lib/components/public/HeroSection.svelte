@@ -9,7 +9,6 @@
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
-	import MonogramCrest from '#lib/components/icons/MonogramCrest.svelte';
 
 	interface Props {
 		guestName: string | null;
@@ -156,7 +155,6 @@
 	>
 		<div class="flex items-center gap-3">
 			<span class="arch-section-pill font-mono-tabular text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em] {isLit ? 'is-lit' : ''}">
-				<span class="arch-section-dot" aria-hidden="true"></span>
 				<span>THE INVITATION</span>
 			</span>
 			<span class="hidden h-px w-8 bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
@@ -170,27 +168,31 @@
 	</div>
 
 	<!-- Main Center Stage: Full 12-Column Monumental Couple Name Poster + Plinth Grid -->
-	<div class="relative z-10 mx-auto my-auto w-full max-w-6xl py-8 lg:py-11">
-		<!-- Top Blessing & Eyebrow (Swapped: Blessing first, then THE WEDDING OF matching Hero Title) -->
+	<div class="relative z-10 mx-auto my-auto w-full max-w-6xl py-7 sm:py-8 lg:py-11">
+		<!-- Top Blessing & Eyebrow (Blessing first, then Architectural THE WEDDING OF matching Hero Title) -->
 		<div class="flex flex-col items-start">
 			<p
 				data-hero-reveal
-				class="font-editorial-italic text-2xl leading-snug font-semibold text-ink-secondary sm:text-3xl lg:text-[2rem]"
+				class="font-editorial-italic text-[1.65rem] leading-snug font-semibold text-ink-secondary sm:text-3xl lg:text-[2.1rem]"
 			>
 				Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
 			</p>
 
-			<p
+			<div
 				data-hero-reveal
-				class="mt-3.5 font-display-title text-sm font-bold tracking-[0.24em] text-ink-brand uppercase sm:mt-4 sm:text-base lg:text-lg"
+				class="mt-4 flex items-center gap-3 sm:mt-5 sm:gap-4"
 			>
-				THE WEDDING OF
-			</p>
+				<span class="h-0.5 w-8 bg-ink-brand sm:w-12" aria-hidden="true"></span>
+				<p class="font-display-title text-lg font-bold tracking-[0.26em] text-ink-brand uppercase sm:text-xl lg:text-2xl">
+					THE WEDDING OF
+				</p>
+				<span class="h-px w-8 bg-accent-cinnamon sm:w-12" aria-hidden="true"></span>
+			</div>
 		</div>
 
 		<!-- MONUMENTAL 12-COLUMN COUPLE NAME SPOTLIGHT (Opsi 4A Default / Opsi 4B Standby) -->
 		{#if SPOTLIGHT_VARIANT === '4A'}
-			<div class="relative mt-4 w-full border-t-2 border-b-2 border-ink-brand/55 bg-surface/55 px-3.5 py-6 shadow-2xs sm:bg-transparent sm:px-0 sm:py-8 sm:shadow-none lg:py-11">
+			<div class="relative mt-4 w-full border-t-2 border-b-2 border-ink-brand/55 bg-surface/55 px-3.5 py-7 shadow-2xs sm:bg-transparent sm:px-0 sm:py-8 sm:shadow-none lg:py-11">
 				<!-- Mobile Corner Architectural Ticks for Editorial Spotlight Grandeur -->
 				<span class="pointer-events-none absolute top-1.5 left-1.5 h-3.5 w-3.5 border-t-2 border-l-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
 				<span class="pointer-events-none absolute top-1.5 right-1.5 h-3.5 w-3.5 border-t-2 border-r-2 border-ink-brand sm:hidden" aria-hidden="true"></span>
@@ -204,19 +206,19 @@
 					<!-- Groom Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
 					<span class="block overflow-hidden py-1">
 						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(2.75rem,13.2vw,3.65rem)] leading-[0.95] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="block text-[clamp(3.15rem,14.8vw,4.1rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								{COUPLE.groom.nickname}
 							</span>
-							<span class="mt-1 block text-[clamp(1.65rem,6.8vw,2.2rem)] leading-[1.06] font-semibold tracking-[0.07em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="mt-1.5 block text-[clamp(1.8rem,7.4vw,2.35rem)] leading-[1.06] font-semibold tracking-[0.07em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								Abdillah Kahfi
 							</span>
 						</span>
 					</span>
 
 					<!-- Architectural Ampersand & Prominent Event Date/Time Rail -->
-					<span class="my-4 flex flex-wrap items-center gap-3 sm:my-5 sm:gap-5">
+					<span class="my-4.5 flex flex-wrap items-center gap-3 sm:my-5 sm:gap-5">
 						<span data-hero-line class="h-0.5 w-12 bg-accent-cinnamon sm:w-28 lg:w-40" aria-hidden="true"></span>
-						<span class="inline-flex h-12 w-12 items-center justify-center border-2 border-ink-brand bg-surface font-editorial-italic text-3xl font-bold text-ink-brand shadow-2xs sm:h-14 sm:w-14 sm:text-4xl">
+						<span class="inline-flex h-13 w-13 items-center justify-center border-2 border-ink-brand bg-surface font-editorial-italic text-3xl font-bold text-ink-brand shadow-2xs sm:h-14 sm:w-14 sm:text-4xl">
 							&amp;
 						</span>
 						<span data-hero-line class="h-px flex-1 bg-ink-brand/40" aria-hidden="true"></span>
@@ -228,10 +230,10 @@
 					<!-- Bride Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
 					<span class="block overflow-hidden py-1 text-right sm:text-left lg:text-right">
 						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(2.75rem,13.2vw,3.65rem)] leading-[0.95] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="block text-[clamp(3.15rem,14.8vw,4.1rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								{COUPLE.bride.nickname}
 							</span>
-							<span class="mt-1 block text-[clamp(1.45rem,5.9vw,2rem)] leading-[1.08] font-semibold tracking-[0.05em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="mt-1.5 block text-[clamp(1.6rem,6.5vw,2.15rem)] leading-[1.08] font-semibold tracking-[0.05em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								Adysta Leonika Fauzy
 							</span>
 						</span>
@@ -268,11 +270,11 @@
 			</h1>
 		{/if}
 
-		<!-- Bottom 12-Column Architectural Plinth: Enlarged Event Schedule Matrix (Cols 1-7) + Guest Honor Plaque (Cols 8-12) -->
-		<div class="mt-8 grid grid-cols-1 items-stretch gap-7 lg:mt-10 lg:grid-cols-12 lg:gap-8">
-			<!-- Left 7 Columns: Enlarged High-Impact Event Time & Date Matrix -->
-			<div data-hero-reveal class="flex flex-col justify-between lg:col-span-7">
-				<div class="grid w-full grid-cols-1 border-2 border-ink-brand/45 bg-surface shadow-2xs sm:grid-cols-3">
+		<!-- Bottom 12-Column Architectural Plinth: Mobile Order = 1) Schedule Matrix, 2) Dedicated Invitation, 3) Honor Callout -->
+		<div class="mt-8 grid grid-cols-1 items-stretch gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-8">
+			<!-- 1. Event Time & Date Matrix (Mobile Order 1, Desktop Left Cols 1-7 Row 1) -->
+			<div data-hero-reveal class="order-1 lg:col-span-7">
+				<div class="grid h-full w-full grid-cols-1 border-2 border-ink-brand/45 bg-surface shadow-2xs sm:grid-cols-3">
 					<div class="border-b border-ink-brand/30 px-5 py-5 sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
 						<p class="font-mono-tabular text-xs font-bold tracking-[0.2em] text-ink-brand uppercase sm:text-sm">
 							Tanggal Acara
@@ -307,28 +309,10 @@
 						</p>
 					</div>
 				</div>
-
-				<div class="mt-5 flex flex-col justify-between gap-4 border border-ink-brand/35 bg-subtle/55 p-5 sm:flex-row sm:items-center">
-					<div class="flex items-center gap-3.5">
-						<div class="shrink-0">
-							<MonogramCrest size="sm" showRing={false} />
-						</div>
-						<p class="text-base leading-relaxed font-medium text-ink-primary sm:text-[17px]">
-							Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir memberikan doa restu.
-						</p>
-					</div>
-					<a
-						href="#couple"
-						class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-surface uppercase transition-all hover:bg-ink-primary active:translate-y-px"
-					>
-						<span>Telusuri Acara</span>
-						<Icon name="arrow-down" size={17} />
-					</a>
-				</div>
 			</div>
 
-			<!-- Right 5 Columns: Dedicated Guest Honor Plaque with 3D Micro-Tilt & Scrubbed Offset -->
-			<div data-hero-reveal class="flex flex-col lg:col-span-5">
+			<!-- 2. Dedicated Guest Honor Plaque (Mobile Order 2, Desktop Right Cols 8-12 Spanning Rows 1-2) -->
+			<div data-hero-reveal class="order-2 flex flex-col lg:col-span-5 lg:row-span-2">
 				<article
 					bind:this={guestPlaqueEl}
 					onpointermove={handlePlaquePointerMove}
@@ -370,6 +354,27 @@
 						</span>
 					</div>
 				</article>
+			</div>
+
+			<!-- 3. Editorial Honor Callout & CTA (Mobile Order 3 Below Dedicated Invitation, Desktop Left Cols 1-7 Row 2) -->
+			<div data-hero-reveal class="order-3 lg:col-span-7">
+				<div class="flex h-full flex-col justify-between gap-5 border border-ink-brand/40 bg-subtle/55 p-5 sm:flex-row sm:items-center sm:p-6">
+					<div class="border-l-2 border-ink-brand pl-4">
+						<span class="block font-mono-tabular text-[11px] font-bold tracking-[0.2em] text-ink-brand uppercase">
+							KEHORMATAN &amp; DOA RESTU
+						</span>
+						<p class="mt-1 font-editorial-italic text-xl leading-snug font-semibold text-ink-primary sm:text-2xl">
+							Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir memberikan doa restu.
+						</p>
+					</div>
+					<a
+						href="#couple"
+						class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-surface uppercase transition-all hover:bg-ink-primary active:translate-y-px"
+					>
+						<span>Telusuri Acara</span>
+						<Icon name="arrow-down" size={17} />
+					</a>
+				</div>
 			</div>
 		</div>
 	</div>

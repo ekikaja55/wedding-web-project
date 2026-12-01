@@ -207,8 +207,10 @@
 	}
 
 	function handleCommentCreated(newItem: CommentItem) {
-		comments = [newItem, ...comments];
-		totalCount += 1;
+		if (newItem.message.trim().length > 0) {
+			comments = [newItem, ...comments];
+			totalCount += 1;
+		}
 		loadError = false;
 	}
 
@@ -271,7 +273,6 @@
 		<div class="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end">
 			<div>
 				<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
-					<span class="arch-section-dot" aria-hidden="true"></span>
 					<span>04 / BLESSINGS &amp; GUESTBOOK</span>
 				</span>
 				<h2
@@ -279,12 +280,12 @@
 					class="mt-3 overflow-hidden font-display-title text-3xl font-semibold text-ink-primary sm:text-4xl lg:text-[2.65rem]"
 				>
 					<span bind:this={headingMaskEl} class="block">
-						Doa &amp; Ucapan Tamu
+						Konfirmasi Kehadiran &amp; Ucapan
 					</span>
 				</h2>
 			</div>
 			<p class="font-editorial-italic text-xl font-medium text-ink-secondary sm:text-2xl">
-				Untaian doa restu untuk perjalanan baru kedua mempelai
+				Untaian doa restu dan konfirmasi kehadiran Anda
 			</p>
 		</div>
 		<div bind:this={headerLineEl} class="h-px w-full bg-ink-brand/35" aria-hidden="true"></div>
@@ -346,7 +347,7 @@
 				class="inline-flex min-h-12 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
 			>
 				<Icon name="comment-plus" size={19} />
-				<span>Tulis Ucapan</span>
+				<span>Konfirmasi Kehadiran &amp; Ucapan</span>
 			</button>
 		</div>
 
@@ -391,7 +392,7 @@
 					class="mt-6 inline-flex min-h-12 items-center gap-2 border border-ink-brand bg-surface px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase transition-colors hover:bg-ink-brand hover:text-surface"
 				>
 					<Icon name="comment-plus" size={17} />
-					<span>Tulis Ucapan Pertama</span>
+					<span>Konfirmasi Kehadiran &amp; Ucapan</span>
 				</button>
 			</div>
 		{:else}
@@ -423,7 +424,14 @@
 						</div>
 
 						<div class="mt-5 flex items-center justify-between pt-2 text-xs font-semibold text-ink-sage">
-							<span class="font-mono-tabular tracking-[0.18em] uppercase">Doa Restu</span>
+							<span
+								class="inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono-tabular text-[10px] tracking-[0.16em] uppercase {item.attendance ===
+								'tidak_hadir'
+									? 'border-ink-brand/35 bg-subtle/60 text-ink-secondary'
+									: 'border-status-success/45 bg-status-success/10 text-status-success'}"
+							>
+								<span>{item.attendance === 'tidak_hadir' ? 'Berhalangan Hadir' : 'Hadir'}</span>
+							</span>
 							<span class="h-1.5 w-1.5 bg-accent-cinnamon" aria-hidden="true"></span>
 						</div>
 					</article>

@@ -218,7 +218,6 @@
 		<div class="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end">
 			<div>
 				<span class="arch-section-pill font-mono-tabular text-xs font-bold tracking-[0.22em] text-ink-brand uppercase sm:text-[13px] {isLit ? 'is-lit' : ''}">
-					<span class="arch-section-dot" aria-hidden="true"></span>
 					<span>02 / TIME &amp; SCHEDULE</span>
 				</span>
 				<h2

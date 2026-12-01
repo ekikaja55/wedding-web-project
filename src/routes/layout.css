@@ -244,18 +244,19 @@
 	box-shadow: 3px 3px 0px rgba(142, 65, 46, 0.85);
 }
 
-.arch-section-dot {
-	width: 0.45rem;
-	height: 0.45rem;
-	background-color: rgba(142, 65, 46, 0.32);
-	transition:
-		background-color 0.45s ease,
-		transform 0.45s ease;
+/* Soft Classic Analog Grain Overlay for Curtain Gate */
+.classic-film-grain {
+	background-image:
+		radial-gradient(rgba(36, 22, 16, 0.11) 1px, transparent 0),
+		radial-gradient(rgba(142, 65, 46, 0.08) 1px, transparent 0);
+	background-size: 4px 4px, 7px 7px;
+	background-position: 0 0, 2px 3px;
 }
 
-.arch-section-pill.is-lit .arch-section-dot {
-	background-color: #8e412e;
-	transform: scale(1.15);
+/* Lite Mode overrides for low-end mobile GPUs */
+[data-lite-mode='true'] * {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 }
 
 /* Soundwave & Seal Keyframes */
