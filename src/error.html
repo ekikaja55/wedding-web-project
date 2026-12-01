@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
 		<meta name="robots" content="noindex, nofollow" />
 		<meta name="theme-color" content="#F4ECE2" />
 		<title>%sveltekit.status% / Undangan Pernikahan Alkindi &amp; Jilan</title>
@@ -10,7 +11,6 @@
 			:root {
 				--bg-canvas: #f4ece2;
 				--bg-surface: #faf6f0;
-				--bg-subtle: #e6cebc;
 				--ink-primary: #241610;
 				--ink-brand: #8e412e;
 				--ink-secondary: #5c3d31;
@@ -21,87 +21,113 @@
 				margin: 0;
 				padding: 0;
 			}
+			html {
+				font-size: 100%;
+			}
 			body {
+				position: relative;
 				min-height: 100dvh;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				padding: 1.5rem;
+				padding: 2.5rem 1.5rem;
 				background-color: var(--bg-canvas);
 				background-image: radial-gradient(rgba(142, 65, 46, 0.055) 1px, transparent 0);
 				background-size: 20px 20px;
 				color: var(--ink-primary);
 				font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-				-webkit-font-smoothing: antialiased;
-			}
-			.card-wrap {
-				position: relative;
-				width: 100%;
-				max-width: 34rem;
-			}
-			.card-wrap::after {
-				content: '';
-				position: absolute;
-				inset: 6px -6px -6px 6px;
-				border: 1px solid var(--accent-cinnamon);
-				pointer-events: none;
-			}
-			.card {
-				position: relative;
-				z-index: 1;
-				background-color: var(--bg-surface);
-				border: 1px solid rgba(142, 65, 46, 0.45);
-				padding: 2.5rem 1.75rem;
 				text-align: center;
 			}
-			.monogram {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				width: 3.5rem;
-				height: 3.5rem;
-				border: 1.5px solid var(--ink-brand);
-				background-color: var(--bg-canvas);
-				font-family: 'Cinzel', Georgia, serif;
-				font-size: 1.1rem;
-				font-weight: 700;
-				letter-spacing: 0.08em;
-				color: var(--ink-brand);
+			.frame-outer,
+			.frame-inner {
+				position: fixed;
+				pointer-events: none;
 			}
-			.badge {
-				display: inline-block;
-				margin-top: 1.25rem;
-				padding: 0.3rem 0.85rem;
-				border: 1px solid rgba(142, 65, 46, 0.45);
-				background-color: var(--bg-subtle);
-				font-family: ui-monospace, SFMono-Regular, monospace;
+			.frame-outer {
+				inset: 1rem;
+				border: 1px solid rgba(142, 65, 46, 0.3);
+			}
+			.frame-inner {
+				inset: 1.4rem;
+				border: 1px solid rgba(142, 65, 46, 0.15);
+			}
+			.diamond {
+				position: fixed;
+				left: 50%;
+				width: 7px;
+				height: 7px;
+				background-color: var(--ink-brand);
+				transform: translate(-50%, -50%) rotate(45deg);
+				pointer-events: none;
+			}
+			.diamond-top {
+				top: 1rem;
+			}
+			.diamond-bottom {
+				bottom: calc(1rem - 7px);
+			}
+			.stage {
+				position: relative;
+				z-index: 1;
+				width: 100%;
+				max-width: 34rem;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+			.seal {
+				position: relative;
+				display: grid;
+				place-items: center;
+				width: 5rem;
+				height: 5rem;
+				border-radius: 9999px;
+				background: radial-gradient(circle at 35% 30%, #a65540 0%, #8e412e 55%, #6e2f20 100%);
+				color: var(--bg-surface);
+				box-shadow: 0 10px 24px -10px rgba(110, 47, 32, 0.65);
+				font-family: 'Cormorant Garamond', Georgia, serif;
+				font-style: italic;
+				font-size: 1.5rem;
+			}
+			.seal::after {
+				content: '';
+				position: absolute;
+				inset: 5px;
+				border-radius: 9999px;
+				border: 1px solid rgba(250, 246, 240, 0.55);
+			}
+			.eyebrow {
+				margin-top: 2rem;
+				font-family: 'Cinzel', Georgia, serif;
 				font-size: 0.75rem;
-				font-weight: 700;
-				letter-spacing: 0.2em;
+				font-weight: 600;
+				letter-spacing: 0.24em;
 				color: var(--ink-brand);
 				text-transform: uppercase;
 			}
 			h1 {
 				margin-top: 1rem;
-				font-family: 'Cinzel', Georgia, serif;
-				font-size: 1.75rem;
-				font-weight: 700;
-				line-height: 1.25;
+				font-family: 'Cormorant Garamond', Georgia, serif;
+				font-style: italic;
+				font-size: clamp(2rem, 7vw, 3rem);
+				font-weight: 400;
+				line-height: 1.08;
 				color: var(--ink-primary);
 			}
 			.divider {
-				width: 4rem;
-				height: 2px;
-				margin: 1rem auto;
-				background-color: var(--accent-cinnamon);
+				width: 6rem;
+				height: 1px;
+				margin: 1.5rem auto;
+				background-color: rgba(186, 111, 77, 0.75);
 			}
 			p {
-				font-size: 0.975rem;
+				max-width: 28rem;
+				font-size: 1rem;
 				line-height: 1.65;
 				color: var(--ink-secondary);
 			}
 			.actions {
-				margin-top: 1.75rem;
+				margin-top: 2rem;
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0.75rem;
@@ -112,14 +138,14 @@
 				align-items: center;
 				justify-content: center;
 				min-height: 3rem;
-				padding: 0.75rem 1.75rem;
+				padding: 0.75rem 2rem;
+				border-radius: 9999px;
 				background-color: var(--ink-brand);
 				color: var(--bg-surface);
 				text-decoration: none;
-				font-size: 0.75rem;
-				font-weight: 700;
-				letter-spacing: 0.18em;
-				text-transform: uppercase;
+				font-size: 0.875rem;
+				font-weight: 600;
+				letter-spacing: 0.02em;
 				border: 1px solid var(--ink-brand);
 				cursor: pointer;
 			}
@@ -128,36 +154,57 @@
 				border-color: var(--ink-primary);
 			}
 			.footer {
-				margin-top: 2rem;
-				padding-top: 1rem;
-				border-top: 1px solid rgba(142, 65, 46, 0.25);
-				font-family: ui-monospace, SFMono-Regular, monospace;
-				font-size: 0.72rem;
+				margin-top: 3rem;
+				font-size: 0.875rem;
+				font-weight: 500;
+				color: var(--ink-secondary);
+			}
+			.footer-names {
+				font-family: 'Cinzel', Georgia, serif;
+				font-size: 0.75rem;
 				font-weight: 600;
 				letter-spacing: 0.18em;
-				color: var(--ink-secondary);
 				text-transform: uppercase;
+				margin-bottom: 0.25rem;
+			}
+			@media (min-width: 640px) {
+				.frame-outer {
+					inset: 2rem;
+				}
+				.frame-inner {
+					inset: 2.5rem;
+				}
+				.diamond-top {
+					top: 2rem;
+				}
+				.diamond-bottom {
+					bottom: calc(2rem - 7px);
+				}
 			}
 		</style>
 	</head>
 	<body>
-		<div class="card-wrap">
-			<main class="card">
-				<div class="monogram" aria-hidden="true">A&amp;J</div>
-				<div>
-					<span class="badge">STATUS %sveltekit.status%</span>
-				</div>
-				<h1>Layanan Sedang Memuat Ulang</h1>
-				<div class="divider" aria-hidden="true"></div>
-				<p>%sveltekit.error.message%</p>
-				<p style="margin-top: 0.5rem">
-					Silakan muat ulang halaman ini atau kembali ke beranda utama undangan.
-				</p>
-				<div class="actions">
-					<a href="/" class="btn">Kembali ke Undangan</a>
-				</div>
-				<div class="footer">Alkindi &amp; Jilan / 13 . 12 . 2026 / Bali</div>
-			</main>
-		</div>
+		<div class="frame-outer" aria-hidden="true"></div>
+		<div class="frame-inner" aria-hidden="true"></div>
+		<span class="diamond diamond-top" aria-hidden="true"></span>
+		<span class="diamond diamond-bottom" aria-hidden="true"></span>
+
+		<main class="stage">
+			<div class="seal" aria-hidden="true">A&amp;J</div>
+			<p class="eyebrow">Status %sveltekit.status%</p>
+			<h1>Undangan Sedang Memuat Ulang</h1>
+			<div class="divider" aria-hidden="true"></div>
+			<p>%sveltekit.error.message%</p>
+			<p style="margin-top: 0.5rem">
+				Mohon berkenan memuat ulang halaman ini atau kembali beberapa saat lagi.
+			</p>
+			<div class="actions">
+				<a href="/" class="btn">Kembali ke Undangan</a>
+			</div>
+			<div class="footer">
+				<div class="footer-names">Alkindi &amp; Jilan</div>
+				<div>Minggu, 13 Desember 2026 · Denpasar, Bali</div>
+			</div>
+		</main>
 	</body>
 </html>

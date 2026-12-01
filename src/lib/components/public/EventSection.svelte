@@ -7,11 +7,7 @@
 	import { EVENT, EVENT_STARTS_AT_MS, buildGoogleCalendarUrl } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		serverNow: number;
@@ -23,9 +19,6 @@
 	let sectionEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
 	let isLit = $state(false);
-	let reducedMotion = $state(false);
-
-	const isLite = $derived(liteMode.active || reducedMotion);
 
 	// Server-synced clock
 	$effect(() => {
@@ -42,7 +35,6 @@
 	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -101,7 +93,6 @@
 	id="event"
 	aria-labelledby="event-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	class="event-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
@@ -120,14 +111,14 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 			>
 				Hari Bahagia
 			</p>
 
 			<h2
 				id="event-heading"
-				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
 					<span data-rv-mask style="--d: 120ms;" class="block">Menghitung hari</span>
@@ -157,7 +148,7 @@
 						class="flex min-w-0 flex-1 flex-col items-center"
 					>
 						<span
-							class="event-digit font-editorial text-[clamp(2.75rem,12vw,5.5rem)] leading-none font-light text-ink-primary tabular-nums"
+							class="event-digit font-editorial text-[clamp(2.75rem,12vw,5.5rem)] leading-none font-normal text-ink-primary tabular-nums"
 						>
 							{#if unit.tick}
 								{#key unit.value}
@@ -168,7 +159,7 @@
 							{/if}
 						</span>
 						<span
-							class="mt-4 font-display text-[9px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]"
+							class="mt-4 font-display text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase sm:tracking-[0.24em]"
 						>
 							{unit.label}
 						</span>
@@ -190,7 +181,7 @@
 			<p
 				data-rv
 				style="--d: 820ms;"
-				class="mt-10 text-center font-editorial text-base text-ink-secondary italic sm:text-lg"
+				class="mt-10 text-center font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base"
 			>
 				{#if isReached}
 					Acara telah berlangsung
@@ -219,13 +210,13 @@
 				</div>
 
 				<div class="sm:pt-16 sm:text-right">
-					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+					<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
 						Hari &amp; Tanggal
 					</p>
-					<p class="mt-4 font-editorial text-3xl leading-tight font-medium text-ink-primary sm:text-4xl">
+					<p class="mt-4 font-editorial text-3xl leading-tight font-semibold text-ink-primary sm:text-4xl">
 						{EVENT.displayDate}
 					</p>
-					<p class="mt-3 font-editorial text-lg text-ink-secondary italic">
+					<p class="mt-3 font-sans text-base font-medium text-ink-secondary">
 						Pukul {EVENT.displayTime}
 					</p>
 				</div>
@@ -250,21 +241,21 @@
 				href={googleCalendarUrl}
 				target="_blank"
 				rel="external noopener noreferrer"
-				class="event-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+				class="event-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 			>
-				<Icon name="calendar" size={14} />
+				<Icon name="calendar" size={16} />
 				<span>Simpan ke Kalender</span>
 			</a>
 
 			<a
 				href="#location"
-				class="event-link group inline-flex min-h-11 items-center gap-2 font-editorial text-lg text-ink-brand italic transition-colors hover:text-ink-primary"
+				class="event-link group inline-flex min-h-11 items-center gap-2 font-sans text-[0.9375rem] font-medium text-ink-brand transition-colors hover:text-ink-primary sm:text-base"
 			>
-				<span class="border-b border-ink-brand/40 pb-0.5 group-hover:border-ink-primary">
+				<span class="border-b border-ink-brand/60 pb-0.5 group-hover:border-ink-primary">
 					Lihat peta &amp; petunjuk arah
 				</span>
 				<span class="event-link-arrow inline-flex">
-					<Icon name="arrow-down" size={14} />
+					<Icon name="arrow-down" size={16} />
 				</span>
 			</a>
 		</div>
@@ -325,7 +316,7 @@
 	}
 
 	/* Seconds: a soft fade-rise each tick (CSS only, no JS tween) */
-	.event-section:not([data-lite='true']) .event-tick {
+	.event-section .event-tick {
 		animation: event-tick 0.45s var(--ease-out) both;
 	}
 	@keyframes event-tick {
@@ -349,7 +340,7 @@
 		transition: transform 0.4s var(--ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.event-section:not([data-lite='true']) .event-link:hover .event-link-arrow {
+		.event-section .event-link:hover .event-link-arrow {
 			transform: translateY(3px);
 		}
 	}
@@ -357,11 +348,11 @@
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.event-section:not([data-lite='true']) {
+			.event-section {
 				view-timeline-name: --event-stage;
 				view-timeline-axis: block;
 			}
-			.event-section:not([data-lite='true']) .event-watermark {
+			.event-section .event-watermark {
 				animation: event-watermark-scroll linear both;
 				animation-timeline: --event-stage;
 				animation-range: cover 0% cover 100%;
@@ -375,15 +366,6 @@
 		to {
 			translate: 0 -22%;
 		}
-	}
-
-	/* ---------- Lite & reduced motion ---------- */
-	.event-section[data-lite='true'] [data-rv],
-	.event-section[data-lite='true'] [data-rv-mask],
-	.event-section[data-lite='true'] [data-rv-line] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

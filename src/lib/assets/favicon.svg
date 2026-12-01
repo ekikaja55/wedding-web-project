@@ -1,6 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-	<rect width="64" height="64" fill="#F4ECE2" />
-	<rect x="4" y="4" width="56" height="56" fill="none" stroke="#8E412E" stroke-width="1.5" />
-	<path d="M12 52V30C12 18.954 20.954 10 32 10C43.046 10 52 18.954 52 30V52" fill="none" stroke="#BA6F4D" stroke-width="1" />
-	<text x="32" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="600" fill="#241610" letter-spacing="1">A&amp;J</text>
+	<defs>
+		<radialGradient id="seal" cx="35%" cy="30%" r="72%">
+			<stop offset="0%" stop-color="#A65540" />
+			<stop offset="55%" stop-color="#8E412E" />
+			<stop offset="100%" stop-color="#6E2F20" />
+		</radialGradient>
+	</defs>
+	<circle cx="32" cy="32" r="30.5" fill="url(#seal)" />
+	<circle cx="32" cy="32" r="26.5" fill="none" stroke="#FAF6F0" stroke-opacity="0.6" stroke-width="1.25" />
+	<rect x="30.5" y="4" width="3" height="3" transform="rotate(45 32 5.5)" fill="#FAF6F0" fill-opacity="0.85" />
+	<rect x="30.5" y="57" width="3" height="3" transform="rotate(45 32 58.5)" fill="#FAF6F0" fill-opacity="0.85" />
+	<text
+		x="32"
+		y="39.5"
+		text-anchor="middle"
+		font-family="Georgia, 'Times New Roman', serif"
+		font-style="italic"
+		font-size="23"
+		font-weight="500"
+		fill="#FAF6F0"
+		letter-spacing="0.5"
+	>A<tspan font-size="17" fill-opacity="0.82">&amp;</tspan>J</text>
 </svg>

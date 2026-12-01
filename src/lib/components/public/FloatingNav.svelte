@@ -61,7 +61,7 @@
 	class="fixed left-1/2 z-40 -translate-x-1/2 md:hidden"
 	style="bottom: max(0.75rem, env(safe-area-inset-bottom));"
 >
-	<ul class="flex items-center gap-0.5 rounded-full border border-ink-brand/35 bg-surface/95 px-2 py-1">
+	<ul class="flex items-center gap-1 rounded-full border border-ink-brand/55 bg-surface px-2.5 py-1.5 shadow-sm">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
@@ -71,13 +71,13 @@
 					aria-current={isActive ? 'location' : undefined}
 					onclick={() => (activeSection = item.id)}
 					class="nav-link relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors duration-300 {isActive
-						? 'text-ink-brand'
-						: 'text-ink-secondary/70 hover:text-ink-primary'}"
+						? 'bg-subtle/80 text-ink-brand'
+						: 'text-ink-primary hover:bg-subtle/40 hover:text-ink-brand'}"
 				>
-					<Icon name={item.icon} size={19} />
+					<Icon name={item.icon} size={22} />
 					<span
 						aria-hidden="true"
-						class="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
+						class="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
 							? 'opacity-100'
 							: 'opacity-0'}"
 					></span>
@@ -86,14 +86,14 @@
 		{/each}
 
 		{#if isAdmin}
-			<li class="ml-0.5 border-l border-hairline pl-1">
+			<li class="ml-0.5 border-l border-ink-brand/30 pl-1">
 				<a
 					href={resolve('/admin/overview')}
 					aria-label="Dashboard Admin"
 					data-testid="nav-admin-link-mobile"
 					class="nav-link inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
 				>
-					<Icon name="shield" size={19} />
+					<Icon name="shield" size={22} />
 				</a>
 			</li>
 		{/if}
@@ -105,7 +105,7 @@
 	aria-label="Navigasi utama undangan (Desktop)"
 	class="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 md:block"
 >
-	<ul class="flex flex-col items-center gap-0.5 rounded-full border border-ink-brand/35 bg-surface/95 px-1 py-2">
+	<ul class="flex flex-col items-center gap-1 rounded-full border border-ink-brand/55 bg-surface px-1.5 py-2.5 shadow-sm">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
@@ -115,18 +115,18 @@
 					aria-current={isActive ? 'location' : undefined}
 					onclick={() => (activeSection = item.id)}
 					class="nav-link group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors duration-300 {isActive
-						? 'text-ink-brand'
-						: 'text-ink-secondary/70 hover:text-ink-primary'}"
+						? 'bg-subtle/80 text-ink-brand'
+						: 'text-ink-primary hover:bg-subtle/40 hover:text-ink-brand'}"
 				>
-					<Icon name={item.icon} size={19} />
+					<Icon name={item.icon} size={21} />
 					<span
 						aria-hidden="true"
-						class="absolute top-1/2 right-0.5 size-1 -translate-y-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
+						class="absolute top-1/2 right-0.5 size-1.5 -translate-y-1/2 rounded-full bg-ink-brand transition-opacity duration-300 {isActive
 							? 'opacity-100'
 							: 'opacity-0'}"
 					></span>
 					<span
-						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/25 bg-surface px-3 py-1 font-editorial text-base whitespace-nowrap text-ink-primary italic group-hover:block group-focus-visible:block"
+						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/40 bg-surface px-3 py-1 font-sans text-sm font-medium whitespace-nowrap text-ink-primary group-hover:block group-focus-visible:block"
 					>
 						{item.label}
 					</span>
@@ -135,16 +135,16 @@
 		{/each}
 
 		{#if isAdmin}
-			<li class="mt-0.5 border-t border-hairline pt-0.5">
+			<li class="mt-0.5 border-t border-ink-brand/30 pt-0.5">
 				<a
 					href={resolve('/admin/overview')}
 					aria-label="Dashboard Admin"
 					data-testid="nav-admin-link-desktop"
 					class="nav-link group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
 				>
-					<Icon name="shield" size={19} />
+					<Icon name="shield" size={21} />
 					<span
-						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/25 bg-surface px-3 py-1 font-editorial text-base whitespace-nowrap text-ink-brand italic group-hover:block group-focus-visible:block"
+						class="pointer-events-none absolute right-full mr-4 hidden border border-ink-brand/40 bg-surface px-3 py-1 font-sans text-sm font-medium whitespace-nowrap text-ink-brand group-hover:block group-focus-visible:block"
 					>
 						Dashboard Admin
 					</span>

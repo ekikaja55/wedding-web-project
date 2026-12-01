@@ -231,3 +231,92 @@ export async function resetVisitStats(): Promise<boolean> {
 		return false;
 	}
 }
+
+const MAINTENANCE_KEY = 'site:maintenance';
+const MAINTENANCE_CACHE_TTL_MS = 5_000;
+
+export interface MaintenanceStatus {
+	enabled: boolean;
+	updatedAt: number | null;
+}
+
+const MAINTENANCE_OFF: MaintenanceStatus = { enabled: false, updatedAt: null };
+let maintenanceCache: { value: MaintenanceStatus; expiresAt: number } | null = null;
+
+function parseMaintenanceValue(raw: unknown): MaintenanceStatus {
+	if (!raw) return MAINTENANCE_OFF;
+	if (raw === '1' || raw === 1 || raw === true || raw === 'true') {
+		return { enabled: true, updatedAt: null };
+	}
+	if (typeof raw === 'string') {
+		try {
+			const parsed = JSON.parse(raw) as Partial<MaintenanceStatus>;
+			return {
+				enabled: Boolean(parsed.enabled),
+				updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : null
+			};
+		} catch {
+			return MAINTENANCE_OFF;
+		}
+	}
+	if (typeof raw === 'object') {
+		const obj = raw as Partial<MaintenanceStatus>;
+		return {
+			enabled: Boolean(obj.enabled),
+			updatedAt: typeof obj.updatedAt === 'number' ? obj.updatedAt : null
+		};
+	}
+	return MAINTENANCE_OFF;
+}
+
+/**
+ * Reads global maintenance flag from Upstash Redis with short in-memory TTL cache.
+ * Fails open (`enabled: false`) when Redis is unconfigured or temporarily unreachable.
+ */
+export async function getMaintenanceStatus(bypassCache = false): Promise<MaintenanceStatus> {
+	const now = Date.now();
+	if (!bypassCache && maintenanceCache && maintenanceCache.expiresAt > now) {
+		return maintenanceCache.value;
+	}
+
+	const redis = getRedis();
+	if (!redis) return MAINTENANCE_OFF;
+
+	try {
+		const raw = await redis.get<unknown>(MAINTENANCE_KEY);
+		const value = parseMaintenanceValue(raw);
+		maintenanceCache = { value, expiresAt: now + MAINTENANCE_CACHE_TTL_MS };
+		return value;
+	} catch (error) {
+		log.error('getMaintenanceStatus failed (failing open)', error);
+		return MAINTENANCE_OFF;
+	}
+}
+
+export async function setMaintenanceMode(
+	enabled: boolean
+): Promise<{ ok: boolean; status: MaintenanceStatus }> {
+	const redis = getRedis();
+	if (!redis) {
+		return { ok: false, status: MAINTENANCE_OFF };
+	}
+
+	try {
+		if (enabled) {
+			const status: MaintenanceStatus = { enabled: true, updatedAt: Date.now() };
+			await redis.set(MAINTENANCE_KEY, JSON.stringify(status));
+			maintenanceCache = { value: status, expiresAt: Date.now() + MAINTENANCE_CACHE_TTL_MS };
+			return { ok: true, status };
+		}
+
+		await redis.del(MAINTENANCE_KEY);
+		maintenanceCache = {
+			value: MAINTENANCE_OFF,
+			expiresAt: Date.now() + MAINTENANCE_CACHE_TTL_MS
+		};
+		return { ok: true, status: MAINTENANCE_OFF };
+	} catch (error) {
+		log.error('setMaintenanceMode failed', error);
+		return { ok: false, status: MAINTENANCE_OFF };
+	}
+}

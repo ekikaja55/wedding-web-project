@@ -186,13 +186,13 @@
 				<!-- Header -->
 				<div class="flex items-start justify-between gap-4">
 					<div>
-						<span class="inline-flex items-center gap-2 font-mono-tabular text-[11px] font-medium tracking-[0.2em] text-ink-brand uppercase">
-							<span aria-hidden="true" class="size-1 rounded-full bg-ink-brand"></span>
+						<span class="inline-flex items-center gap-2 font-mono-tabular text-xs font-semibold tracking-[0.16em] text-ink-brand uppercase">
+							<span aria-hidden="true" class="size-1.5 rounded-full bg-ink-brand"></span>
 							RSVP &amp; Guestbook
 						</span>
 						<h3
 							id="add-wish-modal-title"
-							class="mt-2 font-editorial text-3xl leading-tight text-ink-primary italic"
+							class="mt-2 font-editorial text-3xl leading-tight font-medium text-ink-primary italic"
 						>
 							Konfirmasi Kehadiran &amp; Ucapan
 						</h3>
@@ -203,9 +203,9 @@
 						onclick={onClose}
 						disabled={isSubmitting}
 						aria-label="Tutup modal"
-						class="modal-focus -mt-1 -mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-transparent text-ink-secondary/70 transition-colors duration-300 hover:border-ink-brand/35 hover:text-ink-primary disabled:opacity-50"
+						class="modal-focus -mt-1 -mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-transparent text-ink-secondary transition-colors duration-300 hover:border-ink-brand/50 hover:text-ink-primary disabled:opacity-50"
 					>
-						<Icon name="cross" size={19} />
+						<Icon name="cross" size={20} />
 					</button>
 				</div>
 
@@ -220,7 +220,7 @@
 						<span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-status-error/40 text-status-error">
 							<Icon name="clock" size={18} />
 						</span>
-						<div class="text-xs leading-relaxed">
+						<div class="text-[0.8125rem] leading-relaxed sm:text-sm">
 							<p class="font-mono-tabular font-semibold tracking-wider text-status-error uppercase">
 								Pengiriman Dibatasi ({formattedLockTimer})
 							</p>
@@ -236,7 +236,7 @@
 				{#if fieldError && !isLocked}
 					<div
 						role="alert"
-						class="mt-5 rounded-2xl border border-status-error/50 bg-subtle/40 px-4 py-3 text-xs font-medium text-status-error"
+						class="mt-5 rounded-2xl border border-status-error/50 bg-subtle/40 px-4 py-3 text-[0.8125rem] font-medium text-status-error sm:text-sm"
 					>
 						{fieldError}
 					</div>
@@ -248,11 +248,11 @@
 						<div class="flex items-center justify-between px-1">
 							<label
 								for="wish-sender-name"
-								class="font-mono-tabular text-[11px] font-medium tracking-[0.16em] text-ink-secondary uppercase"
+								class="font-mono-tabular text-xs font-semibold tracking-[0.12em] text-ink-primary uppercase"
 							>
 								Nama Tamu
 							</label>
-							<span class="font-mono-tabular text-[11px] text-ink-secondary/70">
+							<span class="font-mono-tabular text-xs font-medium text-ink-secondary">
 								{senderName.length}/{GUESTBOOK.maxNameLength}
 							</span>
 						</div>
@@ -266,13 +266,13 @@
 							disabled={isLocked || isSubmitting}
 							bind:value={senderName}
 							placeholder="Contoh: Adam & Sinta"
-							class="modal-focus mt-1.5 min-h-11 w-full rounded-full border border-ink-brand/35 bg-canvas/55 px-5 py-2.5 text-base text-ink-primary transition-colors duration-300 placeholder:text-ink-secondary/60 hover:border-ink-brand/60 focus:border-ink-brand disabled:opacity-60 sm:text-sm"
+							class="modal-focus mt-1.5 min-h-12 w-full rounded-full border border-ink-brand/45 bg-canvas/65 px-5 py-2.5 text-base text-ink-primary transition-colors duration-300 placeholder:text-ink-secondary/85 hover:border-ink-brand/70 focus:border-ink-brand disabled:opacity-60"
 						/>
 					</div>
 
 					<!-- Kehadiran -->
 					<fieldset disabled={isLocked || isSubmitting}>
-						<legend class="px-1 font-mono-tabular text-[11px] font-medium tracking-[0.16em] text-ink-secondary uppercase">
+						<legend class="px-1 font-mono-tabular text-xs font-semibold tracking-[0.12em] text-ink-primary uppercase">
 							Konfirmasi Kehadiran
 						</legend>
 
@@ -287,19 +287,19 @@
 									onclick={() => (attendance = opt.value as AttendanceStatus)}
 									data-testid={opt.testid}
 									aria-pressed={selected}
-									class="modal-focus relative flex min-h-11 flex-col items-start rounded-2xl border px-4 py-3 text-left transition-colors duration-300 disabled:opacity-60 {selected
-										? 'border-ink-brand bg-subtle/60 text-ink-brand'
-										: 'border-ink-brand/25 bg-canvas/50 text-ink-secondary/80 hover:border-ink-brand/60 hover:text-ink-primary'}"
+									class="modal-focus relative flex min-h-12 flex-col items-start rounded-2xl border px-4 py-3 text-left transition-colors duration-300 disabled:opacity-60 {selected
+										? 'border-ink-brand bg-subtle/65 text-ink-brand'
+										: 'border-ink-brand/35 bg-canvas/55 text-ink-secondary hover:border-ink-brand/70 hover:text-ink-primary'}"
 								>
-									<span class="font-mono-tabular text-[11px] font-semibold tracking-[0.16em] uppercase">
+									<span class="font-mono-tabular text-xs font-semibold tracking-[0.14em] uppercase">
 										{opt.title}
 									</span>
-									<span class="mt-1 font-editorial text-lg leading-tight italic {selected ? 'text-ink-primary' : ''}">
+									<span class="mt-1 font-sans text-[0.9375rem] leading-snug font-medium {selected ? 'text-ink-primary' : 'text-ink-secondary'}">
 										{opt.sub}
 									</span>
 									<span
 										aria-hidden="true"
-										class="absolute top-3.5 right-4 size-1.5 rounded-full bg-ink-brand transition-opacity duration-300 {selected
+										class="absolute top-3.5 right-4 size-2 rounded-full bg-ink-brand transition-opacity duration-300 {selected
 											? 'opacity-100'
 											: 'opacity-0'}"
 									></span>
@@ -313,11 +313,11 @@
 						<div class="flex items-center justify-between px-1">
 							<label
 								for="wish-message"
-								class="font-mono-tabular text-[11px] font-medium tracking-[0.16em] text-ink-secondary uppercase"
+								class="font-mono-tabular text-xs font-semibold tracking-[0.12em] text-ink-primary uppercase"
 							>
-								Doa &amp; Ucapan <span class="font-editorial tracking-normal text-accent-cinnamon-text normal-case italic">(opsional)</span>
+								Doa &amp; Ucapan <span class="font-sans text-xs font-medium tracking-normal text-accent-cinnamon-text normal-case">(opsional)</span>
 							</label>
-							<span class="font-mono-tabular text-[11px] text-ink-secondary/70">
+							<span class="font-mono-tabular text-xs font-medium text-ink-secondary">
 								{message.length}/{GUESTBOOK.maxMessageLength}
 							</span>
 						</div>
@@ -329,7 +329,7 @@
 							disabled={isLocked || isSubmitting}
 							bind:value={message}
 							placeholder="Tuliskan doa restu untuk mempelai (boleh dikosongkan jika hanya konfirmasi kehadiran)..."
-							class="modal-focus mt-1.5 w-full resize-none rounded-2xl border border-ink-brand/35 bg-canvas/55 px-5 py-3 text-base leading-relaxed text-ink-primary transition-colors duration-300 placeholder:text-ink-secondary/60 hover:border-ink-brand/60 focus:border-ink-brand disabled:opacity-60 sm:text-sm"
+							class="modal-focus mt-1.5 w-full resize-none rounded-2xl border border-ink-brand/45 bg-canvas/65 px-5 py-3 text-base leading-relaxed text-ink-primary transition-colors duration-300 placeholder:text-ink-secondary/85 hover:border-ink-brand/70 focus:border-ink-brand disabled:opacity-60"
 						></textarea>
 					</div>
 
@@ -339,7 +339,7 @@
 							type="button"
 							onclick={onClose}
 							disabled={isSubmitting}
-							class="modal-focus inline-flex min-h-11 items-center justify-center rounded-full border border-ink-brand/35 px-6 py-2.5 text-xs font-medium tracking-[0.16em] text-ink-secondary uppercase transition-colors duration-300 hover:border-ink-brand hover:text-ink-primary disabled:opacity-50"
+							class="modal-focus inline-flex min-h-12 items-center justify-center rounded-full border border-ink-brand/50 px-6 py-2.5 text-[0.8125rem] font-semibold tracking-[0.14em] text-ink-primary uppercase transition-colors duration-300 hover:border-ink-brand hover:text-ink-brand disabled:opacity-50 sm:text-sm"
 						>
 							Batal
 						</button>
@@ -348,7 +348,7 @@
 							type="submit"
 							disabled={isLocked || isSubmitting}
 							data-testid="submit-wish-btn"
-							class="modal-focus inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink-brand px-6 py-2.5 text-xs font-medium tracking-[0.16em] text-surface uppercase transition-colors duration-300 hover:bg-ink-primary disabled:cursor-not-allowed disabled:bg-ink-secondary/45 disabled:text-surface/80"
+							class="modal-focus inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink-brand px-6 py-2.5 text-[0.8125rem] font-semibold tracking-[0.14em] text-surface uppercase transition-colors duration-300 hover:bg-ink-primary disabled:cursor-not-allowed disabled:bg-ink-secondary/55 disabled:text-surface/90 sm:text-sm"
 						>
 							{#if isLocked}
 								<Icon name="clock" size={16} />

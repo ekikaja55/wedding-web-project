@@ -1,14 +1,13 @@
 <script lang="ts">
 	/**
-	 * /admin/* — Editorial Administrator Dashboard Shell
-	 * - Desktop (>= 1024px): Sticky Full-Height Docs-Style Sidebar (`sticky top-0 h-dvh`) with
-	 *   hierarchical categories and active vertical indicator bar.
-	 * - Mobile (< 1024px): Compact 1-line top header bar + Expandable FAB Menu at bottom-right
-	 *   + Scroll-Up FAB (`BackToTopFab`) above it.
+	 * /admin/* — Full-Width Editorial Administrator Dashboard Shell
+	 * - Desktop (>= 1024px): Edge-to-edge full-width layout with sticky left sidebar (`lg:w-72`).
+	 * - Mobile (< 1024px): Clean sticky top bar + bottom-right expandable FAB menu.
+	 * - Global Maintenance Reminder Strip appears on every admin page while maintenance mode is active.
 	 */
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { SITE } from '#lib/constants.ts';
+	import { COUPLE, SITE } from '#lib/constants.ts';
 	import Icon, { type IconName } from '#lib/components/icons/Icon.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -18,34 +17,26 @@
 		path: '/admin/overview' | '/admin/link' | '/admin/comments';
 		label: string;
 		desc: string;
-		code: string;
-		category: string;
 		icon: IconName;
 	}
 
 	const menuItems: AdminMenuItem[] = [
 		{
 			path: '/admin/overview',
-			label: 'Overview & Kunjungan',
-			desc: 'Statistik kunjungan & ringkasan RSVP',
-			code: '01',
-			category: 'ANALYTICS & METRICS',
+			label: 'Ringkasan',
+			desc: 'Statistik kunjungan & kontrol situs',
 			icon: 'shield'
 		},
 		{
 			path: '/admin/link',
-			label: 'Generator Link Tamu',
-			desc: 'Buat tautan ?to= tunggal & bulk',
-			code: '02',
-			category: 'GUEST & RSVP MANAGEMENT',
+			label: 'Generator Link',
+			desc: 'Buat tautan personal & pesan WA',
 			icon: 'share-box'
 		},
 		{
 			path: '/admin/comments',
 			label: 'Kehadiran & Ucapan',
-			desc: 'Filter RSVP hadir & moderasi doa',
-			code: '03',
-			category: 'GUEST & RSVP MANAGEMENT',
+			desc: 'Filter RSVP, susun urutan & moderasi',
 			icon: 'chat'
 		}
 	];
@@ -53,6 +44,9 @@
 	const activeItem = $derived(
 		menuItems.find((item) => page.url.pathname.startsWith(item.path)) ?? menuItems[0]
 	);
+	const isOnOverview = $derived(page.url.pathname.startsWith('/admin/overview'));
+	const initialGroom = $derived((COUPLE.groom.nickname ?? 'A').trim().charAt(0).toUpperCase());
+	const initialBride = $derived((COUPLE.bride.nickname ?? 'J').trim().charAt(0).toUpperCase());
 
 	let isMobileFabOpen = $state(false);
 	let showScrollTop = $state(false);
@@ -75,162 +69,197 @@
 			behavior: prefersReduced ? 'auto' : 'smooth'
 		});
 	}
+
+	function formatMaintenanceTime(ts: number | null): string {
+		if (!ts) return '';
+		try {
+			return new Intl.DateTimeFormat('id-ID', {
+				day: '2-digit',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit'
+			}).format(new Date(ts));
+		} catch {
+			return '';
+		}
+	}
 </script>
 
 <div class="min-h-dvh w-full bg-canvas text-ink-primary">
 	<!-- Mobile Compact Top Bar (< 1024px) -->
 	<header
-		class="sticky top-0 z-30 flex items-center justify-between border-b border-hairline bg-surface/95 px-4 py-3 backdrop-blur-xs lg:hidden"
+		class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-ink-brand/20 bg-surface/95 px-4 py-3 backdrop-blur-xs lg:hidden"
 	>
-		<div class="min-w-0">
-			<span class="font-mono-tabular text-[10px] font-bold tracking-[0.2em] text-ink-brand uppercase">
-				ADMIN / {SITE.title}
+		<div class="flex min-w-0 items-center gap-3">
+			<span
+				aria-hidden="true"
+				class="admin-seal grid size-9 shrink-0 place-items-center rounded-full font-editorial text-sm text-surface italic"
+			>
+				{initialGroom}&amp;{initialBride}
 			</span>
-			<p class="truncate font-display-title text-base font-semibold text-ink-primary">
-				{activeItem.code}. {activeItem.label}
-			</p>
+			<div class="min-w-0">
+				<span class="block font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase">
+					{SITE.title}
+				</span>
+				<p class="truncate font-sans text-sm font-semibold text-ink-primary">
+					{activeItem.label}
+				</p>
+			</div>
 		</div>
 
 		<a
 			href={resolve('/')}
-			class="inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-hairline bg-canvas px-3 py-1.5 font-mono-tabular text-[11px] font-semibold tracking-wider text-ink-primary uppercase transition-colors hover:border-ink-brand"
+			class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-ink-brand/40 bg-canvas px-3.5 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:border-ink-brand hover:text-ink-brand"
 		>
-			<Icon name="home" size={14} />
-			<span>Publik</span>
+			<Icon name="home" size={15} class="text-ink-brand" />
+			<span>Undangan</span>
 		</a>
 	</header>
 
-	<div class="mx-auto flex min-h-dvh max-w-7xl flex-col lg:flex-row">
-		<!-- Desktop Sticky Full-Height Docs-Style Sidebar (>= 1024px) -->
+	<!-- Full-Width Viewport Shell -->
+	<div class="flex min-h-dvh w-full flex-col lg:flex-row">
+		<!-- Desktop Sticky Full-Height Sidebar (>= 1024px) -->
 		<aside
-			aria-label="Menu navigasi administrator (Desktop Docs Sidebar)"
-			class="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-76 lg:shrink-0 lg:flex-col lg:justify-between lg:overflow-y-auto lg:border-r lg:border-hairline lg:bg-surface lg:p-6"
+			aria-label="Menu navigasi administrator"
+			class="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between lg:overflow-y-auto lg:border-r lg:border-ink-brand/20 lg:bg-surface lg:p-6"
 		>
 			<div>
-				<!-- Docs Brand Header -->
-				<div class="border-b border-hairline pb-5">
-					<div class="flex items-center justify-between">
-						<span class="font-mono-tabular text-[11px] font-bold tracking-[0.22em] text-ink-brand uppercase">
-							ADMIN DOCS CONSOLE
-						</span>
-						<span class="border border-ink-brand/40 bg-subtle/60 px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-ink-primary">
-							v1.0
+				<!-- Editorial Brand Header -->
+				<div class="flex items-center gap-3.5 border-b border-ink-brand/20 pb-5">
+					<div
+						aria-hidden="true"
+						class="admin-seal relative grid size-12 shrink-0 place-items-center rounded-full text-surface"
+					>
+						<svg viewBox="0 0 100 100" class="absolute inset-0 size-full">
+							<circle
+								cx="50"
+								cy="50"
+								r="44"
+								fill="none"
+								stroke="currentColor"
+								stroke-opacity="0.55"
+								stroke-width="1.5"
+							/>
+						</svg>
+						<span class="relative font-editorial text-base leading-none italic">
+							{initialGroom}&amp;{initialBride}
 						</span>
 					</div>
-					<p class="mt-1.5 font-display-title text-2xl font-semibold text-ink-primary">
-						{SITE.title}
-					</p>
-					<p class="mt-0.5 truncate font-mono-tabular text-xs text-ink-secondary">
-						{data.user.email}
-					</p>
+					<div class="min-w-0">
+						<span class="block font-display text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase">
+							Dashboard
+						</span>
+						<p class="truncate font-editorial text-2xl leading-tight font-medium text-ink-primary italic">
+							{SITE.title}
+						</p>
+						<p class="truncate font-sans text-xs text-ink-secondary">
+							{data.user.email}
+						</p>
+					</div>
 				</div>
 
-				<!-- Docs Section 1: Analytics -->
-				<div class="mt-6">
-					<p class="px-3 font-mono-tabular text-[10px] font-bold tracking-[0.22em] text-ink-secondary uppercase">
-						01 / ANALYTICS &amp; METRICS
-					</p>
-					<nav class="mt-2" aria-label="Kategori Analytics">
-						{#each menuItems.filter((i) => i.code === '01') as item (item.path)}
-							{@const isActive = page.url.pathname.startsWith(item.path)}
-							<a
-								href={resolve(item.path)}
-								aria-current={isActive ? 'page' : undefined}
-								class="group flex items-start gap-3 border-l-2 px-3.5 py-2.5 transition-colors {isActive
-									? 'border-ink-brand bg-subtle/55 text-ink-primary'
-									: 'border-transparent text-ink-secondary hover:border-hairline hover:bg-canvas/60 hover:text-ink-primary'}"
-							>
-								<Icon
-									name={item.icon}
-									size={17}
-									class="mt-0.5 shrink-0 {isActive ? 'text-ink-brand' : 'text-ink-secondary'}"
-								/>
-								<div class="min-w-0">
-									<p class="text-xs font-semibold tracking-wider uppercase {isActive ? 'text-ink-brand' : 'text-ink-primary'}">
-										{item.label}
-									</p>
-									<p class="mt-0.5 text-[11px] leading-snug text-ink-secondary">
-										{item.desc}
-									</p>
-								</div>
-							</a>
-						{/each}
-					</nav>
-				</div>
-
-				<!-- Docs Section 2: Guest & RSVP Management -->
-				<div class="mt-6">
-					<p class="px-3 font-mono-tabular text-[10px] font-bold tracking-[0.22em] text-ink-secondary uppercase">
-						02 / GUEST &amp; RSVP
-					</p>
-					<nav class="mt-2 space-y-1" aria-label="Kategori Manajemen Tamu">
-						{#each menuItems.filter((i) => i.code !== '01') as item (item.path)}
-							{@const isActive = page.url.pathname.startsWith(item.path)}
-							<a
-								href={resolve(item.path)}
-								aria-current={isActive ? 'page' : undefined}
-								class="group flex items-start gap-3 border-l-2 px-3.5 py-2.5 transition-colors {isActive
-									? 'border-ink-brand bg-subtle/55 text-ink-primary'
-									: 'border-transparent text-ink-secondary hover:border-hairline hover:bg-canvas/60 hover:text-ink-primary'}"
-							>
-								<Icon
-									name={item.icon}
-									size={17}
-									class="mt-0.5 shrink-0 {isActive ? 'text-ink-brand' : 'text-ink-secondary'}"
-								/>
-								<div class="min-w-0">
-									<p class="text-xs font-semibold tracking-wider uppercase {isActive ? 'text-ink-brand' : 'text-ink-primary'}">
-										{item.label}
-									</p>
-									<p class="mt-0.5 text-[11px] leading-snug text-ink-secondary">
-										{item.desc}
-									</p>
-								</div>
-							</a>
-						{/each}
-					</nav>
-				</div>
+				<!-- Navigation Links -->
+				<nav class="mt-6 space-y-1.5" aria-label="Menu Utama Admin">
+					{#each menuItems as item (item.path)}
+						{@const isActive = page.url.pathname.startsWith(item.path)}
+						<a
+							href={resolve(item.path)}
+							aria-current={isActive ? 'page' : undefined}
+							class="group flex items-start gap-3 rounded-2xl border px-3.5 py-3 transition-colors {isActive
+								? 'border-ink-brand/40 bg-subtle/60 text-ink-primary'
+								: 'border-transparent text-ink-secondary hover:border-ink-brand/20 hover:bg-canvas/70 hover:text-ink-primary'}"
+						>
+							<Icon
+								name={item.icon}
+								size={19}
+								class="mt-0.5 shrink-0 {isActive ? 'text-ink-brand' : 'text-ink-secondary group-hover:text-ink-brand'}"
+							/>
+							<div class="min-w-0">
+								<p class="text-sm font-semibold {isActive ? 'text-ink-brand' : 'text-ink-primary'}">
+									{item.label}
+								</p>
+								<p class="mt-0.5 text-xs leading-snug text-ink-secondary">
+									{item.desc}
+								</p>
+							</div>
+						</a>
+					{/each}
+				</nav>
 			</div>
 
-			<!-- Docs Section 3: System & Access Footer -->
-			<div class="mt-8 border-t border-hairline pt-5">
-				<p class="mb-2.5 px-1 font-mono-tabular text-[10px] font-bold tracking-[0.22em] text-ink-secondary uppercase">
-					03 / SYSTEM &amp; ACCESS
-				</p>
-				<div class="flex flex-col gap-2">
-					<a
-						href={resolve('/')}
-						class="inline-flex min-h-10 items-center justify-between border border-hairline bg-canvas px-3.5 py-2 text-xs font-medium tracking-[0.14em] text-ink-primary uppercase transition-colors hover:border-ink-brand"
-					>
-						<span class="inline-flex items-center gap-2">
-							<Icon name="home" size={15} class="text-ink-brand" />
-							<span>Halaman Publik</span>
-						</span>
-						<Icon name="arrow-right" size={14} class="text-ink-secondary" />
-					</a>
+			<!-- Sidebar Footer Actions -->
+			<div class="mt-8 space-y-2.5 border-t border-ink-brand/20 pt-5">
+				<a
+					href={resolve('/')}
+					class="inline-flex min-h-11 w-full items-center justify-between rounded-full border border-ink-brand/35 bg-canvas px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:border-ink-brand hover:text-ink-brand"
+				>
+					<span class="inline-flex items-center gap-2">
+						<Icon name="home" size={16} class="text-ink-brand" />
+						<span>Lihat Undangan</span>
+					</span>
+					<Icon name="arrow-right" size={15} class="text-ink-secondary" />
+				</a>
 
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<form method="POST" action="/admin?/signOut">
-						<button
-							type="submit"
-							data-testid="admin-signout-btn"
-							class="inline-flex min-h-10 w-full items-center justify-center gap-2 border border-status-error/50 bg-surface px-3.5 py-2 text-xs font-medium tracking-[0.14em] text-status-error uppercase transition-colors hover:bg-status-error hover:text-surface"
-						>
-							<Icon name="logout" size={15} />
-							<span>Keluar Sesi</span>
-						</button>
-					</form>
-				</div>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<form method="POST" action="/admin?/signOut">
+					<button
+						type="submit"
+						data-testid="admin-signout-btn"
+						class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-status-error/50 bg-surface px-4 py-2 text-sm font-semibold text-status-error transition-colors hover:bg-status-error hover:text-surface"
+					>
+						<Icon name="logout" size={16} />
+						<span>Keluar Sesi</span>
+					</button>
+				</form>
 			</div>
 		</aside>
 
-		<!-- Main Content Area -->
-		<main class="min-w-0 flex-1 p-4 pb-28 sm:p-8 sm:pb-28 lg:p-10 lg:pb-14">
+		<!-- Full-Width Main Content Area -->
+		<main class="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-8 sm:py-8 sm:pb-28 lg:px-10 lg:py-9 lg:pb-14 xl:px-12">
+			<!-- Persistent Anti-Forget Maintenance Strip across ALL Admin Routes -->
+			{#if data.maintenance.enabled}
+				<div
+					role="alert"
+					data-testid="admin-global-maintenance-alert"
+					class="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-status-error/55 bg-subtle/60 px-5 py-4 sm:flex-row sm:items-center"
+				>
+					<div class="flex items-start gap-3">
+						<span
+							class="mt-1 size-2.5 shrink-0 rounded-full bg-status-error"
+							aria-hidden="true"
+						></span>
+						<div class="text-sm leading-relaxed text-ink-primary">
+							<p class="font-semibold text-status-error">
+								Mode Pemeliharaan Sedang Aktif
+								{#if data.maintenance.updatedAt}
+									<span class="font-normal text-ink-secondary">
+										(sejak {formatMaintenanceTime(data.maintenance.updatedAt)})
+									</span>
+								{/if}
+							</p>
+							<p class="mt-0.5 text-ink-secondary">
+								Tamu publik saat ini dialihkan ke halaman penyesuaian. Jangan lupa matikan kembali saat selesai.
+							</p>
+						</div>
+					</div>
+
+					{#if !isOnOverview}
+						<a
+							href={resolve('/admin/overview')}
+							class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-status-error px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-ink-primary"
+						>
+							<span>Matikan di Ringkasan</span>
+							<Icon name="arrow-right" size={14} />
+						</a>
+					{/if}
+				</div>
+			{/if}
+
 			{@render children()}
 		</main>
 	</div>
 
-	<!-- Floating Scroll-Up FAB (Mobile & Desktop) -->
+	<!-- Floating Scroll-Up FAB -->
 	<div
 		class="fixed right-4 bottom-20 z-40 transition-all duration-300 lg:right-6 lg:bottom-6 {showScrollTop
 			? 'pointer-events-auto translate-y-0 opacity-100'
@@ -242,39 +271,35 @@
 			aria-label="Gulir kembali ke atas"
 			title="Ke Atas"
 			data-testid="admin-scroll-top-fab"
-			class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-ink-brand/55 bg-surface/95 px-3 py-2.5 text-ink-brand shadow-sm backdrop-blur-xs transition-all hover:bg-ink-brand hover:text-surface"
+			class="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full border border-ink-brand/55 bg-surface px-3.5 py-2.5 text-ink-brand shadow-sm transition-all hover:bg-ink-brand hover:text-surface"
 		>
-			<Icon name="arrow-up" size={18} />
-			<span class="hidden font-mono-tabular text-[11px] font-bold tracking-[0.16em] uppercase sm:inline">
-				Atas
-			</span>
+			<Icon name="arrow-up" size={20} />
+			<span class="hidden text-xs font-semibold sm:inline">Atas</span>
 		</button>
 	</div>
 
 	<!-- Mobile Expandable FAB Menu (< 1024px) -->
 	<div class="fixed right-4 bottom-4 z-50 lg:hidden">
 		{#if isMobileFabOpen}
-			<!-- Backdrop to dismiss FAB menu -->
 			<button
 				type="button"
 				aria-label="Tutup menu navigasi admin"
 				onclick={() => (isMobileFabOpen = false)}
-				class="fixed inset-0 z-40 bg-ink-primary/35 backdrop-blur-[1px]"
+				class="fixed inset-0 z-40 bg-ink-primary/40 backdrop-blur-[1px]"
 				tabindex="-1"
 			></button>
 
-			<!-- Floating Drawer Card -->
 			<div
 				role="dialog"
 				aria-label="Menu Navigasi Admin"
 				data-testid="admin-mobile-fab-drawer"
-				class="arch-card arch-card-offset relative z-50 mb-3 w-72 border-ink-brand/55 bg-surface p-4 shadow-md"
+				class="relative z-50 mb-3 w-76 rounded-3xl border border-ink-brand/40 bg-surface p-5 shadow-lg"
 			>
-				<div class="border-b border-hairline pb-2.5">
-					<span class="font-mono-tabular text-[10px] font-bold tracking-[0.2em] text-ink-brand uppercase">
-						NAVIGASI ADMIN
+				<div class="border-b border-ink-brand/20 pb-3">
+					<span class="font-display text-xs font-semibold tracking-[0.2em] text-ink-brand uppercase">
+						Menu Pengelola
 					</span>
-					<p class="mt-0.5 truncate font-mono-tabular text-[11px] text-ink-secondary">
+					<p class="mt-0.5 truncate text-xs text-ink-secondary">
 						{data.user.email}
 					</p>
 				</div>
@@ -286,24 +311,23 @@
 							href={resolve(item.path)}
 							onclick={() => (isMobileFabOpen = false)}
 							aria-current={isActive ? 'page' : undefined}
-							class="flex min-h-11 items-center gap-3 border px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-colors {isActive
+							class="flex min-h-11 items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold transition-colors {isActive
 								? 'border-ink-brand bg-ink-brand text-surface'
-								: 'border-hairline bg-canvas/65 text-ink-primary hover:border-ink-brand'}"
+								: 'border-ink-brand/20 bg-canvas/70 text-ink-primary hover:border-ink-brand'}"
 						>
-							<Icon name={item.icon} size={16} />
-							<span class="font-mono-tabular text-[10px] opacity-75">{item.code}</span>
+							<Icon name={item.icon} size={18} />
 							<span class="truncate">{item.label}</span>
 						</a>
 					{/each}
 				</nav>
 
-				<div class="mt-3 flex flex-col gap-1.5 border-t border-hairline pt-3">
+				<div class="mt-3.5 flex flex-col gap-2 border-t border-ink-brand/20 pt-3.5">
 					<a
 						href={resolve('/')}
 						onclick={() => (isMobileFabOpen = false)}
-						class="inline-flex min-h-10 items-center justify-center gap-2 border border-hairline bg-canvas px-3 py-2 text-xs font-semibold tracking-[0.14em] text-ink-primary uppercase hover:border-ink-brand"
+						class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-brand/35 bg-canvas px-4 py-2 text-sm font-medium text-ink-primary hover:border-ink-brand"
 					>
-						<Icon name="home" size={15} />
+						<Icon name="home" size={16} class="text-ink-brand" />
 						<span>Lihat Undangan Publik</span>
 					</a>
 
@@ -311,9 +335,9 @@
 					<form method="POST" action="/admin?/signOut">
 						<button
 							type="submit"
-							class="inline-flex min-h-10 w-full items-center justify-center gap-2 border border-status-error/50 bg-surface px-3 py-2 text-xs font-semibold tracking-[0.14em] text-status-error uppercase hover:bg-status-error hover:text-surface"
+							class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-status-error/50 bg-surface px-4 py-2 text-sm font-semibold text-status-error hover:bg-status-error hover:text-surface"
 						>
-							<Icon name="logout" size={15} />
+							<Icon name="logout" size={16} />
 							<span>Keluar Sesi</span>
 						</button>
 					</form>
@@ -328,7 +352,7 @@
 				aria-expanded={isMobileFabOpen}
 				aria-label={isMobileFabOpen ? 'Tutup menu admin' : 'Buka menu admin'}
 				data-testid="admin-mobile-fab-trigger"
-				class="inline-flex min-h-12 items-center justify-center gap-2 border-2 border-ink-brand bg-ink-brand px-4 py-3 font-mono-tabular text-xs font-bold tracking-[0.18em] text-surface uppercase shadow-sm transition-all hover:bg-ink-primary active:translate-y-px"
+				class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink-brand px-5 py-3 text-sm font-semibold text-surface shadow-md transition-colors hover:bg-ink-primary"
 			>
 				<Icon name={isMobileFabOpen ? 'cross' : 'menu'} size={18} />
 				<span>{isMobileFabOpen ? 'Tutup' : 'Menu Admin'}</span>
@@ -336,3 +360,10 @@
 		</div>
 	</div>
 </div>
+
+<style>
+	.admin-seal {
+		background: radial-gradient(circle at 35% 30%, #a65540 0%, #8e412e 55%, #6e2f20 100%);
+		box-shadow: 0 6px 16px -6px rgba(110, 47, 32, 0.6);
+	}
+</style>

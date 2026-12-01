@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * /admin/link — Guest Invitation Link Generator
-	 * Supports single and bulk guest name entry, generating properly encoded `/?to=...` URLs
-	 * (`encodeURIComponent`) and ready-to-share WhatsApp invitation copy.
+	 * Supports single and bulk guest name entry, generating properly encoded personal URLs
+	 * and ready-to-share WhatsApp invitation copy.
 	 */
 	import { page } from '$app/state';
 	import { COUPLE, EVENT, SITE } from '#lib/constants.ts';
@@ -92,69 +92,81 @@
 
 <div class="space-y-8">
 	<!-- Page Header -->
-	<div class="border-b border-hairline pb-5">
-		<span class="font-mono-tabular text-xs font-medium tracking-[0.22em] text-ink-brand uppercase">
-			02 / INVITATION LINK GENERATOR
+	<div class="border-b border-ink-brand/20 pb-5">
+		<span class="font-display text-xs font-semibold tracking-[0.22em] text-ink-brand uppercase">
+			Tautan Personal Tamu
 		</span>
-		<h1 class="mt-1 font-display-title text-3xl font-semibold text-ink-primary">
-			Generator Link Undangan Tamu
+		<h1 class="mt-1.5 font-editorial text-4xl leading-tight font-normal text-ink-primary italic sm:text-[2.65rem]">
+			Generator Link Undangan
 		</h1>
-		<p class="mt-1 text-xs text-ink-secondary">
-			Seluruh karakter khusus seperti tanda <code class="font-mono-tabular">&amp;</code> otomatis
-			di-encode dengan aman agar nama tamu tampil utuh.
+		<p class="mt-1.5 font-sans text-sm leading-relaxed text-ink-secondary">
+			Nama tamu beserta simbol seperti tanda <strong class="font-semibold text-ink-primary">&amp;</strong> otomatis
+			disesuaikan agar tampil utuh saat tautan dibuka.
 		</p>
 	</div>
 
-	<!-- Single Guest Generator Card -->
-	<section class="arch-card p-6 sm:p-8" aria-labelledby="single-gen-heading">
-		<h2 id="single-gen-heading" class="font-display-title text-xl font-semibold text-ink-primary">
-			Buat Link Tamu Tunggal
-		</h2>
+	<!-- Two-column layout on wide screens, stacked on mobile -->
+	<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+		<!-- Single Guest Generator Card -->
+		<section
+			class="rounded-2xl border border-ink-brand/25 bg-surface p-6 sm:p-7 xl:col-span-5"
+			aria-labelledby="single-gen-heading"
+		>
+			<h2 id="single-gen-heading" class="font-editorial text-2xl font-medium text-ink-primary italic">
+				Buat Link Satu Tamu
+			</h2>
+			<p class="mt-1 text-sm text-ink-secondary">
+				Cocok untuk membuat satu tautan personal beserta pesan WhatsApp siap kirim.
+			</p>
 
-		<form onsubmit={handleGenerateSingle} class="mt-4 flex flex-col gap-3 sm:flex-row">
-			<div class="flex-1">
-				<label for="single-guest-input" class="sr-only">Nama Tamu Undangan</label>
-				<input
-					id="single-guest-input"
-					type="text"
-					bind:value={singleGuestInput}
-					maxlength="80"
-					placeholder="Contoh: Adam & Sinta"
-					data-testid="single-guest-input"
-					class="min-h-11 w-full border border-hairline bg-canvas/60 px-4 py-2.5 text-sm text-ink-primary placeholder:text-ink-secondary/60 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
-				/>
-			</div>
-			<button
-				type="submit"
-				data-testid="generate-single-link-btn"
-				class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-ink-brand px-6 py-2.5 text-xs font-medium tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
-			>
-				<Icon name="share-box" size={16} />
-				<span>Generate Link</span>
-			</button>
-		</form>
+			<form onsubmit={handleGenerateSingle} class="mt-5 space-y-3">
+				<div>
+					<label
+						for="single-guest-input"
+						class="block text-xs font-semibold tracking-[0.12em] text-ink-primary uppercase"
+					>
+						Nama Tamu Undangan
+					</label>
+					<input
+						id="single-guest-input"
+						type="text"
+						bind:value={singleGuestInput}
+						maxlength="80"
+						placeholder="Contoh: Adam & Sinta"
+						data-testid="single-guest-input"
+						class="mt-1.5 min-h-12 w-full rounded-full border border-ink-brand/35 bg-canvas/65 px-5 py-2.5 text-base text-ink-primary placeholder:text-ink-secondary/85 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
+					/>
+				</div>
+				<button
+					type="submit"
+					data-testid="generate-single-link-btn"
+					class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink-brand px-6 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-ink-primary sm:w-auto"
+				>
+					<Icon name="share-box" size={16} />
+					<span>Buat Link</span>
+				</button>
+			</form>
 
-		{#if singleGeneratedGuest}
-			{@const generatedUrl = buildInvitationUrl(singleGeneratedGuest)}
-			{@const waMessage = buildWhatsAppMessage(singleGeneratedGuest)}
-			<div
-				data-testid="generated-link-result"
-				class="mt-6 space-y-4 border border-ink-brand/40 bg-subtle/45 p-5"
-			>
-				<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-					<div class="min-w-0 flex-1">
-						<p class="font-mono-tabular text-[11px] tracking-[0.18em] text-ink-secondary uppercase">
+			{#if singleGeneratedGuest}
+				{@const generatedUrl = buildInvitationUrl(singleGeneratedGuest)}
+				{@const waMessage = buildWhatsAppMessage(singleGeneratedGuest)}
+				<div
+					data-testid="generated-link-result"
+					class="mt-6 space-y-4 rounded-2xl border border-ink-brand/35 bg-subtle/45 p-5"
+				>
+					<div class="min-w-0">
+						<p class="text-xs font-semibold tracking-[0.12em] text-ink-secondary uppercase">
 							Tamu: <strong class="text-ink-primary">{singleGeneratedGuest}</strong>
 						</p>
 						<p
 							data-testid="generated-url-text"
-							class="mt-1 truncate font-mono-tabular text-sm font-medium text-ink-brand"
+							class="mt-1.5 break-all font-mono-tabular text-sm font-medium text-ink-brand"
 						>
 							{generatedUrl}
 						</p>
 					</div>
 
-					<div class="flex flex-wrap items-center gap-2">
+					<div class="flex flex-wrap items-center gap-2.5">
 						<button
 							type="button"
 							data-testid="copy-generated-link-btn"
@@ -164,7 +176,7 @@
 									'single-url',
 									`Link undangan untuk "${singleGeneratedGuest}" berhasil disalin.`
 								)}
-							class="inline-flex min-h-11 items-center gap-2 bg-ink-brand px-4 py-2 text-xs font-medium tracking-[0.14em] text-surface uppercase transition-colors hover:bg-ink-primary"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink-brand px-5 py-2 text-sm font-semibold text-surface transition-colors hover:bg-ink-primary"
 						>
 							<Icon name={copiedKey === 'single-url' ? 'check' : 'copy'} size={16} />
 							<span>{copiedKey === 'single-url' ? 'Tersalin' : 'Salin Link'}</span>
@@ -178,108 +190,112 @@
 									'single-wa',
 									`Template pesan WhatsApp untuk "${singleGeneratedGuest}" berhasil disalin.`
 								)}
-							class="inline-flex min-h-11 items-center gap-2 border border-ink-brand bg-surface px-4 py-2 text-xs font-medium tracking-[0.14em] text-ink-brand uppercase transition-colors hover:bg-ink-brand hover:text-surface"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-brand bg-surface px-5 py-2 text-sm font-semibold text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
 						>
 							<Icon name={copiedKey === 'single-wa' ? 'check' : 'copy'} size={16} />
 							<span>{copiedKey === 'single-wa' ? 'Pesan Tersalin' : 'Salin Pesan WA'}</span>
 						</button>
 					</div>
 				</div>
-			</div>
-		{/if}
-	</section>
+			{/if}
+		</section>
 
-	<!-- Bulk Guest Generator Card -->
-	<section class="arch-card p-6 sm:p-8" aria-labelledby="bulk-gen-heading">
-		<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-			<div>
-				<h2 id="bulk-gen-heading" class="font-display-title text-xl font-semibold text-ink-primary">
-					Generator Banyak Tamu Sekaligus (Bulk)
-				</h2>
-				<p class="mt-0.5 text-xs text-ink-secondary">
-					Masukkan satu nama tamu per baris untuk membuat daftar link sekaligus.
-				</p>
-			</div>
-		</div>
+		<!-- Bulk Guest Generator Card -->
+		<section
+			class="rounded-2xl border border-ink-brand/25 bg-surface p-6 sm:p-7 xl:col-span-7"
+			aria-labelledby="bulk-gen-heading"
+		>
+			<h2 id="bulk-gen-heading" class="font-editorial text-2xl font-medium text-ink-primary italic">
+				Buat Banyak Link Sekaligus
+			</h2>
+			<p class="mt-1 text-sm text-ink-secondary">
+				Tulis satu nama tamu per baris untuk menghasilkan daftar tautan sekaligus.
+			</p>
 
-		<form onsubmit={handleGenerateBulk} class="mt-4 space-y-3">
-			<div>
-				<label for="bulk-guest-textarea" class="sr-only">Daftar Nama Tamu (Satu per baris)</label>
-				<textarea
-					id="bulk-guest-textarea"
-					rows="5"
-					bind:value={bulkInput}
-					placeholder={bulkPlaceholder}
-					class="w-full border border-hairline bg-canvas/60 px-4 py-3 text-sm leading-relaxed text-ink-primary placeholder:text-ink-secondary/60 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
-				></textarea>
-			</div>
-			<div class="flex justify-end">
-				<button
-					type="submit"
-					class="inline-flex min-h-11 items-center gap-2 border border-ink-brand bg-surface px-6 py-2.5 text-xs font-medium tracking-[0.16em] text-ink-brand uppercase transition-colors hover:bg-ink-brand hover:text-surface"
-				>
-					<Icon name="share-box" size={16} />
-					<span>Generate Daftar Link</span>
-				</button>
-			</div>
-		</form>
-
-		{#if bulkGeneratedList.length > 0}
-			<div class="mt-6 border-t border-hairline pt-5">
-				<div class="mb-3 flex items-center justify-between">
-					<span class="font-mono-tabular text-xs font-medium tracking-wider text-ink-primary uppercase">
-						Hasil Generate ({bulkGeneratedList.length} Tamu)
-					</span>
-					<button
-						type="button"
-						onclick={() =>
-							copyText(
-								bulkGeneratedList
-									.map((name) => `${name}: ${buildInvitationUrl(name)}`)
-									.join('\n'),
-								'bulk-all',
-								'Seluruh daftar link berhasil disalin.'
-							)}
-						class="inline-flex min-h-11 items-center gap-1.5 border border-hairline bg-canvas px-3.5 py-1.5 font-mono-tabular text-xs font-medium tracking-wider text-ink-primary uppercase hover:border-ink-brand"
+			<form onsubmit={handleGenerateBulk} class="mt-5 space-y-3.5">
+				<div>
+					<label
+						for="bulk-guest-textarea"
+						class="block text-xs font-semibold tracking-[0.12em] text-ink-primary uppercase"
 					>
-						<Icon name={copiedKey === 'bulk-all' ? 'check' : 'copy'} size={15} />
-						<span>{copiedKey === 'bulk-all' ? 'Semua Tersalin' : 'Salin Semua Link'}</span>
+						Daftar Nama Tamu (Satu per baris)
+					</label>
+					<textarea
+						id="bulk-guest-textarea"
+						rows="5"
+						bind:value={bulkInput}
+						placeholder={bulkPlaceholder}
+						class="mt-1.5 w-full rounded-2xl border border-ink-brand/35 bg-canvas/65 px-5 py-3.5 text-base leading-relaxed text-ink-primary placeholder:text-ink-secondary/85 focus:border-ink-brand focus:ring-1 focus:ring-ink-brand"
+					></textarea>
+				</div>
+				<div class="flex justify-end">
+					<button
+						type="submit"
+						class="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink-brand bg-surface px-6 py-2.5 text-sm font-semibold text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
+					>
+						<Icon name="share-box" size={16} />
+						<span>Buat Daftar Link</span>
 					</button>
 				</div>
+			</form>
 
-				<div class="divide-y divide-hairline border border-hairline bg-canvas/40">
-					{#each bulkGeneratedList as guest, idx (idx)}
-						{@const url = buildInvitationUrl(guest)}
-						{@const wa = buildWhatsAppMessage(guest)}
-						<div class="flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center">
-							<div class="min-w-0 flex-1">
-								<p class="font-display-title text-sm font-semibold text-ink-primary">{guest}</p>
-								<p class="truncate font-mono-tabular text-xs text-ink-secondary">{url}</p>
+			{#if bulkGeneratedList.length > 0}
+				<div class="mt-6 border-t border-ink-brand/20 pt-5">
+					<div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+						<span class="text-sm font-semibold text-ink-primary">
+							Hasil ({bulkGeneratedList.length} Tamu)
+						</span>
+						<button
+							type="button"
+							onclick={() =>
+								copyText(
+									bulkGeneratedList
+										.map((name) => `${name}: ${buildInvitationUrl(name)}`)
+										.join('\n'),
+									'bulk-all',
+									'Seluruh daftar link berhasil disalin.'
+								)}
+							class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-brand/40 bg-canvas px-4 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:border-ink-brand hover:text-ink-brand"
+						>
+							<Icon name={copiedKey === 'bulk-all' ? 'check' : 'copy'} size={15} />
+							<span>{copiedKey === 'bulk-all' ? 'Semua Tersalin' : 'Salin Semua Link'}</span>
+						</button>
+					</div>
+
+					<div class="divide-y divide-ink-brand/15 rounded-2xl border border-ink-brand/20 bg-canvas/50">
+						{#each bulkGeneratedList as guest, idx (idx)}
+							{@const url = buildInvitationUrl(guest)}
+							{@const wa = buildWhatsAppMessage(guest)}
+							<div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+								<div class="min-w-0 flex-1">
+									<p class="text-base font-semibold text-ink-primary">{guest}</p>
+									<p class="mt-0.5 truncate font-mono-tabular text-xs text-ink-secondary">{url}</p>
+								</div>
+								<div class="flex shrink-0 items-center gap-2">
+									<button
+										type="button"
+										onclick={() =>
+											copyText(url, `bulk-url-${idx}`, `Link "${guest}" berhasil disalin.`)}
+										class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink-brand px-4 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-ink-primary"
+									>
+										<Icon name={copiedKey === `bulk-url-${idx}` ? 'check' : 'copy'} size={14} />
+										<span>Link</span>
+									</button>
+									<button
+										type="button"
+										onclick={() =>
+											copyText(wa, `bulk-wa-${idx}`, `Pesan WA "${guest}" berhasil disalin.`)}
+										class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-brand bg-surface px-4 py-1.5 text-xs font-semibold text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
+									>
+										<Icon name={copiedKey === `bulk-wa-${idx}` ? 'check' : 'copy'} size={14} />
+										<span>Pesan WA</span>
+									</button>
+								</div>
 							</div>
-							<div class="flex shrink-0 items-center gap-2">
-								<button
-									type="button"
-									onclick={() =>
-										copyText(url, `bulk-url-${idx}`, `Link "${guest}" berhasil disalin.`)}
-									class="inline-flex min-h-11 items-center gap-1.5 bg-ink-brand px-3.5 py-1.5 text-xs font-medium tracking-wider text-surface uppercase hover:bg-ink-primary"
-								>
-									<Icon name={copiedKey === `bulk-url-${idx}` ? 'check' : 'copy'} size={14} />
-									<span>Link</span>
-								</button>
-								<button
-									type="button"
-									onclick={() =>
-										copyText(wa, `bulk-wa-${idx}`, `Pesan WA "${guest}" berhasil disalin.`)}
-									class="inline-flex min-h-11 items-center gap-1.5 border border-ink-brand bg-surface px-3.5 py-1.5 text-xs font-medium tracking-wider text-ink-brand uppercase hover:bg-ink-brand hover:text-surface"
-								>
-									<Icon name={copiedKey === `bulk-wa-${idx}` ? 'check' : 'copy'} size={14} />
-									<span>Pesan WA</span>
-								</button>
-							</div>
-						</div>
-					{/each}
+						{/each}
+					</div>
 				</div>
-			</div>
-		{/if}
-	</section>
+			{/if}
+		</section>
+	</div>
 </div>

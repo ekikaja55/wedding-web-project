@@ -38,9 +38,9 @@
 		data-testid="back-to-top-fab"
 		aria-label="Kembali ke bagian atas halaman"
 		title="Kembali ke atas"
-		class="top-fab group inline-flex size-11 items-center justify-center rounded-full border border-ink-brand/35 bg-surface/95 text-ink-brand transition-colors duration-500 hover:border-ink-brand hover:bg-ink-brand hover:text-surface"
+		class="top-fab group inline-flex size-12 items-center justify-center rounded-full border border-ink-brand/55 bg-surface text-ink-brand shadow-sm transition-colors duration-500 hover:border-ink-brand hover:bg-ink-brand hover:text-surface"
 	>
-		<Icon name="arrow-up" size={16} />
+		<Icon name="arrow-up" size={20} />
 	</button>
 </div>
 

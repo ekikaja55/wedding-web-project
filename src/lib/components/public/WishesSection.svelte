@@ -10,11 +10,7 @@
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import AddWishModal from '#lib/components/public/AddWishModal.svelte';
 	import { toast } from '#lib/stores/toast.svelte.ts';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -41,11 +37,9 @@
 	let didHydrateInitial = $state(false);
 	let isLit = $state(false);
 	let hasRevealed = $state(false);
-	let reducedMotion = $state(false);
 
 	let sectionEl = $state<HTMLElement | null>(null);
 
-	const isLite = $derived(liteMode.active || reducedMotion);
 	const hasMore = $derived(comments.length < totalCount);
 
 	$effect(() => {
@@ -70,7 +64,6 @@
 	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -161,7 +154,6 @@
 	id="wishes"
 	aria-labelledby="wishes-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	class="wishes-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
@@ -180,14 +172,14 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 			>
 				Doa &amp; Restu
 			</p>
 
 			<h2
 				id="wishes-heading"
-				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
 					<span data-rv-mask style="--d: 120ms;" class="block">Titipkan doa terbaik</span>
@@ -221,7 +213,7 @@
 			<p
 				data-rv
 				style="--d: 600ms;"
-				class="mt-6 font-editorial text-lg text-ink-brand italic sm:text-xl"
+				class="mt-6 font-editorial text-xl font-medium text-ink-brand italic sm:text-2xl"
 			>
 				&ldquo;{NUPTIAL_PRAYER.transliteration}&rdquo;
 			</p>
@@ -229,7 +221,7 @@
 			<blockquote
 				data-rv
 				style="--d: 700ms;"
-				class="mt-6 font-editorial text-xl leading-relaxed text-ink-secondary sm:text-2xl"
+				class="mt-6 font-editorial text-xl leading-relaxed font-medium text-ink-primary sm:text-2xl"
 			>
 				{NUPTIAL_PRAYER.translation}
 			</blockquote>
@@ -238,14 +230,14 @@
 		<!-- Invitation to write -->
 		<div data-rv style="--d: 0ms;" class="mt-24 flex flex-col items-center text-center sm:mt-32">
 			<span
-				class="font-editorial text-[clamp(3.5rem,10vw,5.5rem)] leading-none font-light text-ink-primary tabular-nums"
+				class="font-editorial text-[clamp(3.5rem,10vw,5.5rem)] leading-none font-normal text-ink-primary tabular-nums"
 			>
 				{totalCount}
 			</span>
-			<p class="mt-3 font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+			<p class="mt-3 font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
 				Ucapan Tersimpan
 			</p>
-			<p class="mt-6 max-w-md font-editorial text-xl leading-relaxed text-ink-secondary italic sm:text-2xl">
+			<p class="mt-6 max-w-md font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
 				Bagikan kebahagiaan dan doa terbaik Anda untuk kami.
 			</p>
 
@@ -253,9 +245,9 @@
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="wishes-cta mt-10 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+				class="wishes-cta mt-10 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 			>
-				<Icon name="comment-plus" size={14} />
+				<Icon name="comment-plus" size={16} />
 				<span>Konfirmasi Kehadiran &amp; Ucapan</span>
 			</button>
 		</div>
@@ -266,17 +258,19 @@
 
 			{#if loadError && comments.length === 0}
 				<div role="alert" class="flex flex-col items-center py-16 text-center">
-					<p class="font-editorial text-2xl text-status-error italic">Gagal memuat daftar ucapan</p>
-					<p class="mt-3 max-w-md font-editorial text-lg text-ink-secondary">
+					<p class="font-editorial text-2xl font-medium text-status-error italic">
+						Gagal memuat daftar ucapan
+					</p>
+					<p class="mt-3 max-w-md font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base">
 						Terjadi kendala saat mengambil data. Silakan coba beberapa saat lagi.
 					</p>
 					<button
 						type="button"
 						onclick={loadMoreComments}
 						disabled={isLoadingMore}
-						class="wishes-link mt-6 font-editorial text-lg text-ink-brand italic transition-colors hover:text-ink-primary disabled:opacity-60"
+						class="wishes-link mt-6 min-h-11 font-sans text-[0.9375rem] font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-base"
 					>
-						<span class="border-b border-ink-brand/40 pb-0.5">
+						<span class="border-b border-ink-brand/60 pb-0.5">
 							{isLoadingMore ? 'Memuat…' : 'Coba lagi'}
 						</span>
 					</button>
@@ -286,10 +280,10 @@
 					data-testid="wishes-empty-state"
 					class="flex flex-col items-center py-20 text-center"
 				>
-					<p class="font-editorial text-3xl font-light text-ink-primary italic sm:text-4xl">
+					<p class="font-editorial text-3xl font-normal text-ink-primary italic sm:text-4xl">
 						Belum ada ucapan
 					</p>
-					<p class="mt-4 max-w-md font-editorial text-lg text-ink-secondary">
+					<p class="mt-4 max-w-md font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base">
 						Jadilah tamu pertama yang menuliskan doa dan ucapan selamat untuk kami.
 					</p>
 				</div>
@@ -301,22 +295,22 @@
 					{#each comments as item, i (item.id)}
 						{@const attending = item.attendance !== 'tidak_hadir'}
 						<li
-							class="wish-entry border border-l-2 border-ink-brand/20 bg-surface/90 px-6 py-6 sm:px-7 {attending
-								? 'border-l-status-success/50'
-								: 'border-l-ink-secondary/40'}"
+							class="wish-entry border border-l-2 border-ink-brand/25 bg-surface/95 px-6 py-6 sm:px-7 {attending
+								? 'border-l-status-success/65'
+								: 'border-l-ink-secondary/50'}"
 							style="--i: {i % 12};"
 						>
 							<p
-								class="font-editorial text-lg leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary sm:text-xl"
+								class="font-sans text-[0.9375rem] leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary sm:text-base"
 							>
 								{item.message}
 							</p>
 
-							<div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-								<p class="font-display text-[10px] tracking-[0.28em] wrap-break-word text-ink-brand uppercase">
+							<div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+								<p class="font-display text-[0.8125rem] font-semibold tracking-[0.12em] wrap-break-word text-ink-brand uppercase">
 									{item.senderName}
 								</p>
-								<p class="font-editorial text-base text-ink-secondary italic">
+								<p class="font-sans text-[0.8125rem] font-medium text-ink-secondary sm:text-sm">
 									{attending ? 'Hadir' : 'Berhalangan hadir'}
 									<span class="mx-1.5 text-accent-cinnamon" aria-hidden="true">·</span>
 									<time datetime={item.createdAt}>{formatRelativeDate(item.createdAt)}</time>
@@ -333,14 +327,14 @@
 							onclick={loadMoreComments}
 							disabled={isLoadingMore}
 							data-testid="load-more-wishes-btn"
-							class="wishes-link group inline-flex min-h-11 items-center gap-2 font-editorial text-lg text-ink-brand italic transition-colors hover:text-ink-primary disabled:opacity-60"
+							class="wishes-link group inline-flex min-h-11 items-center gap-2 font-sans text-[0.9375rem] font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-base"
 						>
-							<span class="border-b border-ink-brand/40 pb-0.5 group-hover:border-ink-primary">
+							<span class="border-b border-ink-brand/60 pb-0.5 group-hover:border-ink-primary">
 								{isLoadingMore
 									? 'Memuat ucapan…'
 									: `Muat ucapan lainnya (${comments.length}/${totalCount})`}
 							</span>
-							<Icon name="arrow-down" size={14} />
+							<Icon name="arrow-down" size={16} />
 						</button>
 					</div>
 				{/if}
@@ -418,7 +412,7 @@
 	}
 
 	/* Soft rise on mount (also for newly added / loaded-more entries) */
-	.wishes-section:not([data-lite='true']) .wish-entry {
+	.wishes-section .wish-entry {
 		animation: wish-in 0.8s var(--ease-out) calc(var(--i, 0) * 55ms) both;
 	}
 	@keyframes wish-in {
@@ -441,11 +435,11 @@
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.wishes-section:not([data-lite='true']) {
+			.wishes-section {
 				view-timeline-name: --wishes-stage;
 				view-timeline-axis: block;
 			}
-			.wishes-section:not([data-lite='true']) .wishes-watermark {
+			.wishes-section .wishes-watermark {
 				animation: wishes-watermark-scroll linear both;
 				animation-timeline: --wishes-stage;
 				animation-range: cover 0% cover 100%;
@@ -459,15 +453,6 @@
 		to {
 			translate: 0 -22%;
 		}
-	}
-
-	/* ---------- Lite & reduced motion ---------- */
-	.wishes-section[data-lite='true'] [data-rv],
-	.wishes-section[data-lite='true'] [data-rv-mask],
-	.wishes-section[data-lite='true'] [data-rv-line] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

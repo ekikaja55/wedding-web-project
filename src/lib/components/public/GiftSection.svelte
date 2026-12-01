@@ -8,27 +8,21 @@
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import { toast } from '#lib/stores/toast.svelte.ts';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	let isExpanded = $state(false);
 	let isCopied = $state(false);
 	let isLit = $state(false);
 	let hasRevealed = $state(false);
-	let reducedMotion = $state(false);
 	let copyTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	let sectionEl = $state<HTMLElement | null>(null);
 
-	const isLite = $derived(liteMode.active || reducedMotion);
+	const formattedAccountNumber = GIFT.accountNumber.replace(/(\d{4})(?=\d)/g, '$1 ');
 
 	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -84,7 +78,6 @@
 	id="gift"
 	aria-labelledby="gift-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	class="gift-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
@@ -103,14 +96,14 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 			>
 				Tanda Kasih
 			</p>
 
 			<h2
 				id="gift-heading"
-				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
 					<span data-rv-mask style="--d: 120ms;" class="block">Hadiah pernikahan</span>
@@ -134,7 +127,7 @@
 			<blockquote
 				data-rv
 				style="--d: 520ms;"
-				class="mt-8 max-w-xl font-editorial text-2xl leading-relaxed font-light text-ink-primary italic sm:text-3xl"
+				class="mt-8 max-w-xl font-editorial text-2xl leading-relaxed font-medium text-ink-primary italic sm:text-3xl"
 			>
 				&ldquo;Kehadiran dan doa restu Anda merupakan karunia terindah bagi pernikahan kami.&rdquo;
 			</blockquote>
@@ -142,7 +135,7 @@
 			<p
 				data-rv
 				style="--d: 640ms;"
-				class="mt-6 max-w-lg font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl"
+				class="mt-6 max-w-lg font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base"
 			>
 				{GIFT.intro}
 			</p>
@@ -154,11 +147,11 @@
 					aria-expanded={isExpanded}
 					aria-controls="gift-passbook-panel"
 					data-testid="toggle-gift-btn"
-					class="gift-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+					class="gift-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 				>
-					<Icon name="bank" size={14} />
+					<Icon name="bank" size={16} />
 					<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
-					<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={14} />
+					<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={16} />
 				</button>
 			</div>
 		</div>
@@ -174,32 +167,32 @@
 					<span class="block h-px w-full bg-ink-brand/30" aria-hidden="true"></span>
 
 					<div class="w-full py-12 sm:py-14">
-						<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+						<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
 							Bank {GIFT.bank}
 						</p>
 
 						<p
 							data-testid="bca-account-number"
-							class="mt-6 font-editorial text-[clamp(2.25rem,9vw,3.75rem)] leading-none font-light tracking-[0.06em] text-ink-primary tabular-nums"
+							class="mt-6 font-mono-tabular text-[clamp(1.75rem,7.5vw,2.75rem)] leading-none font-medium tracking-[0.06em] text-ink-primary"
 						>
-							{GIFT.accountNumber}
+							{formattedAccountNumber}
 						</p>
 
-						<p class="mt-5 font-editorial text-lg text-ink-secondary italic sm:text-xl">
-							a.n. <span class="not-italic text-ink-primary">{GIFT.accountHolder}</span>
+						<p class="mt-5 font-sans text-base text-ink-secondary sm:text-lg">
+							a.n. <span class="font-semibold text-ink-primary">{GIFT.accountHolder}</span>
 						</p>
 
 						<button
 							type="button"
 							onclick={copyAccountNumber}
 							data-testid="copy-account-btn"
-							class="gift-cta mt-9 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+							class="gift-cta mt-9 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 						>
 							{#if isCopied}
-								<Icon name="check" size={14} />
+								<Icon name="check" size={16} />
 								<span>Tersalin</span>
 							{:else}
-								<Icon name="copy" size={14} />
+								<Icon name="copy" size={16} />
 								<span>Salin Nomor</span>
 							{/if}
 						</button>
@@ -293,11 +286,11 @@
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.gift-section:not([data-lite='true']) {
+			.gift-section {
 				view-timeline-name: --gift-stage;
 				view-timeline-axis: block;
 			}
-			.gift-section:not([data-lite='true']) .gift-watermark {
+			.gift-section .gift-watermark {
 				animation: gift-watermark-scroll linear both;
 				animation-timeline: --gift-stage;
 				animation-range: cover 0% cover 100%;
@@ -311,19 +304,6 @@
 		to {
 			translate: 0 -22%;
 		}
-	}
-
-	/* ---------- Lite & reduced motion ---------- */
-	.gift-section[data-lite='true'] [data-rv],
-	.gift-section[data-lite='true'] [data-rv-mask],
-	.gift-section[data-lite='true'] [data-rv-line],
-	.gift-section[data-lite='true'] .gift-expand {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
-	}
-	.gift-section[data-lite='true'] .gift-expand:not([data-open='true']) {
-		opacity: 0 !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

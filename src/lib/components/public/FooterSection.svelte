@@ -5,19 +5,15 @@
 	 */
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
-	import { liteMode, prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
 
 	let footerEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
-	let reducedMotion = $state(false);
 
-	const isLite = $derived(liteMode.active || reducedMotion);
 	const initialGroom = $derived((COUPLE.groom.nickname ?? 'G').trim().charAt(0).toUpperCase());
 	const initialBride = $derived((COUPLE.bride.nickname ?? 'B').trim().charAt(0).toUpperCase());
 
 	$effect(() => {
 		if (typeof window === 'undefined' || !footerEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -42,7 +38,6 @@
 <footer
 	bind:this={footerEl}
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	aria-label="Penutup undangan"
 	class="footer-section relative z-10 w-full overflow-clip px-6 pt-24 pb-32 text-center sm:px-10 sm:pt-32 md:pb-24 lg:px-14"
 >
@@ -54,7 +49,7 @@
 		<p
 			data-rv
 			style="--d: 120ms;"
-			class="mt-8 max-w-lg font-editorial text-[clamp(1.75rem,6vw,2.75rem)] leading-snug font-light text-ink-primary italic"
+			class="mt-8 max-w-lg font-editorial text-[clamp(1.75rem,6vw,2.75rem)] leading-snug font-normal text-ink-primary italic"
 		>
 			Terima kasih atas doa restu dan kehadiran Anda
 		</p>
@@ -81,17 +76,17 @@
 		<div
 			data-rv
 			style="--d: 520ms;"
-			class="mt-8 flex flex-col items-center gap-1.5 font-display text-[10px] tracking-[0.18em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:text-xs sm:tracking-[0.28em]"
+			class="mt-8 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
 		>
-			<span class="whitespace-nowrap">{COUPLE.groom.fullName}</span>
+			<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
 			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
-			<span class="whitespace-nowrap">{COUPLE.bride.fullName}</span>
+			<span class="sm:whitespace-nowrap">{COUPLE.bride.fullName}</span>
 		</div>
 
 		<p
 			data-rv
 			style="--d: 620ms;"
-			class="mt-4 font-editorial text-lg text-ink-secondary italic sm:text-xl"
+			class="mt-4 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base"
 		>
 			{EVENT.displayDate}
 			<span class="mx-2 text-accent-cinnamon" aria-hidden="true">·</span>
@@ -101,7 +96,7 @@
 		<p
 			data-rv
 			style="--d: 720ms;"
-			class="mt-16 font-editorial text-sm text-ink-secondary/70 italic"
+			class="mt-16 font-sans text-sm font-medium text-ink-secondary"
 		>
 			Dengan penuh cinta, kami sekeluarga.
 		</p>
@@ -132,13 +127,6 @@
 	}
 	.footer-section[data-revealed='true'] [data-rv-line] {
 		transform: scaleX(1);
-	}
-
-	.footer-section[data-lite='true'] [data-rv],
-	.footer-section[data-lite='true'] [data-rv-line] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

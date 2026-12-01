@@ -58,12 +58,12 @@
 
 				<div class="min-w-0 flex-1 pt-0.5">
 					<p
-						class="inline-flex items-center gap-2 font-mono-tabular text-[11px] font-medium tracking-[0.2em] uppercase {c.text}"
+						class="inline-flex items-center gap-2 font-mono-tabular text-xs font-semibold tracking-[0.14em] uppercase {c.text}"
 					>
-						<span aria-hidden="true" class="size-1 rounded-full {c.dot}"></span>
+						<span aria-hidden="true" class="size-1.5 rounded-full {c.dot}"></span>
 						{c.label}
 					</p>
-					<p class="mt-1 font-editorial text-lg leading-snug text-ink-primary italic">
+					<p class="mt-1 font-sans text-[0.9375rem] leading-snug font-medium text-ink-primary">
 						{item.message}
 					</p>
 				</div>
@@ -72,9 +72,9 @@
 					type="button"
 					onclick={() => toast.dismiss(item.id)}
 					aria-label="Tutup notifikasi"
-					class="toast-focus inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-transparent text-ink-secondary/70 transition-colors duration-300 hover:border-ink-brand/35 hover:text-ink-primary"
+					class="toast-focus inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-transparent text-ink-secondary transition-colors duration-300 hover:border-ink-brand/50 hover:text-ink-primary"
 				>
-					<Icon name="cross" size={18} />
+					<Icon name="cross" size={20} />
 				</button>
 			</div>
 		{/each}

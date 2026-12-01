@@ -6,11 +6,7 @@
 	 */
 	import { EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	const embedMapsUrl =
 		'https://maps.google.com/maps?q=Jl.%20Nusa%20Kambangan%20No.162%2C%20Dauh%20Puri%20Kauh%2C%20Denpasar%2C%20Bali%2080113&t=&z=16&ie=UTF8&iwloc=&output=embed';
@@ -18,14 +14,10 @@
 	let sectionEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
 	let isLit = $state(false);
-	let reducedMotion = $state(false);
-
-	const isLite = $derived(liteMode.active || reducedMotion);
 
 	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -60,7 +52,6 @@
 	id="location"
 	aria-labelledby="location-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	class="location-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
@@ -79,14 +70,14 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 			>
 				Lokasi
 			</p>
 
 			<h2
 				id="location-heading"
-				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
 					<span data-rv-mask style="--d: 120ms;" class="block">Tempat kami menanti</span>
@@ -106,7 +97,7 @@
 			<p
 				data-rv
 				style="--d: 440ms;"
-				class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]"
 			>
 				Denpasar Barat, Bali
 			</p>
@@ -114,7 +105,7 @@
 			<p
 				data-rv
 				style="--d: 540ms;"
-				class="mt-6 font-editorial text-2xl leading-relaxed text-ink-primary sm:text-3xl"
+				class="mt-6 font-editorial text-2xl leading-relaxed font-medium text-ink-primary sm:text-3xl"
 			>
 				{EVENT.venue.address}
 			</p>
@@ -122,7 +113,7 @@
 			<p
 				data-rv
 				style="--d: 640ms;"
-				class="mt-4 font-editorial text-lg text-ink-secondary italic"
+				class="mt-4 font-sans text-base font-medium text-ink-secondary"
 			>
 				Pukul {EVENT.displayTime}
 			</p>
@@ -134,9 +125,9 @@
 					target="_blank"
 					rel="external noopener noreferrer"
 					data-testid="open-maps-btn"
-					class="location-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+					class="location-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 				>
-					<Icon name="map-location" size={14} />
+					<Icon name="map-location" size={16} />
 					<span>Buka di Google Maps</span>
 				</a>
 			</div>
@@ -161,7 +152,7 @@
 					></iframe>
 				</div>
 			</div>
-			<p class="mt-5 text-center font-editorial text-base text-ink-secondary/80 italic">
+			<p class="mt-5 text-center font-sans text-sm font-medium text-ink-secondary sm:text-[0.9375rem]">
 				Jl. Nusa Kambangan No. 162, Dauh Puri Kauh, Denpasar 80113
 			</p>
 		</div>
@@ -229,11 +220,11 @@
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.location-section:not([data-lite='true']) {
+			.location-section {
 				view-timeline-name: --location-stage;
 				view-timeline-axis: block;
 			}
-			.location-section:not([data-lite='true']) .location-watermark {
+			.location-section .location-watermark {
 				animation: location-watermark-scroll linear both;
 				animation-timeline: --location-stage;
 				animation-range: cover 0% cover 100%;
@@ -247,15 +238,6 @@
 		to {
 			translate: 0 -22%;
 		}
-	}
-
-	/* ---------- Lite & reduced motion ---------- */
-	.location-section[data-lite='true'] [data-rv],
-	.location-section[data-lite='true'] [data-rv-mask],
-	.location-section[data-lite='true'] [data-rv-line] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

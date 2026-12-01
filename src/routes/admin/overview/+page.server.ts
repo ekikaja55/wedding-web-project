@@ -3,7 +3,12 @@ import { count, desc, eq } from 'drizzle-orm';
 import { dev } from '$app/env';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
-import { getVisitStats, resetVisitStats } from '#lib/server/redis.ts';
+import {
+	getMaintenanceStatus,
+	getVisitStats,
+	resetVisitStats,
+	setMaintenanceMode
+} from '#lib/server/redis.ts';
 import { type AttendanceStatus } from '#lib/constants.ts';
 import { createLogger } from '#lib/utils/logger.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -11,8 +16,9 @@ import type { Actions, PageServerLoad } from './$types';
 const log = createLogger('admin:overview');
 
 export const load: PageServerLoad = async () => {
-	const [visitStats, commentStats] = await Promise.all([
+	const [visitStats, maintenance, commentStats] = await Promise.all([
 		getVisitStats(),
+		getMaintenanceStatus(true),
 		(async () => {
 			try {
 				const [totalRows, hadirRows, tidakHadirRows, latestRows] = await Promise.all([
@@ -59,6 +65,7 @@ export const load: PageServerLoad = async () => {
 
 	return {
 		isDevMode: dev,
+		maintenance,
 		visitStats,
 		totalComments: commentStats.totalComments,
 		totalHadir: commentStats.totalHadir,
@@ -74,8 +81,24 @@ export const actions: Actions = {
 		}
 		const ok = await resetVisitStats();
 		if (!ok) {
-			return fail(500, { error: 'Gagal mereset statistik kunjungan di Redis.' });
+			return fail(500, { error: 'Gagal mereset statistik kunjungan.' });
 		}
 		return { resetSuccess: true };
+	},
+
+	toggleMaintenance: async ({ request, locals }) => {
+		if (!locals.user) {
+			return fail(401, { error: 'Akses ditolak.' });
+		}
+		const formData = await request.formData();
+		const nextEnabled = formData.get('enabled') === 'true';
+		const res = await setMaintenanceMode(nextEnabled);
+		if (!res.ok) {
+			return fail(500, {
+				error: 'Gagal memperbarui status Mode Pemeliharaan. Periksa koneksi Redis.'
+			});
+		}
+		log.info('Admin updated maintenance mode', { enabled: nextEnabled });
+		return { maintenanceSuccess: true, enabled: res.status.enabled };
 	}
 };

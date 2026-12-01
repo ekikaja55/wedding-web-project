@@ -5,7 +5,7 @@
 	 */
 	import { COUPLE } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
-	import { liteMode, prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
+	import { prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -23,9 +23,6 @@
 	let isReady = $state(false);
 	let isLifting = $state(false);
 	let isDismissed = $state(false);
-	let reducedMotion = $state(false);
-
-	const isLite = $derived(liteMode.active || reducedMotion);
 
 	// Progress ring geometry (r = 44)
 	const RING_C = 2 * Math.PI * 44;
@@ -57,7 +54,6 @@
 	// Readiness: fonts + minimum choreography window
 	$effect(() => {
 		if (typeof window === 'undefined') return;
-		reducedMotion = prefersReducedMotion();
 
 		let cancelled = false;
 		const startTime = performance.now();
@@ -105,14 +101,6 @@
 			return;
 		}
 
-		if (liteMode.active) {
-			onCurtainOpened();
-			dismissTimer = setTimeout(() => {
-				isDismissed = true;
-			}, 300);
-			return;
-		}
-
 		// Doors start parting at 260ms (1.1s). Hero reveal fires as the gap widens.
 		openTimer = setTimeout(() => {
 			if (!isDismissed) onCurtainOpened();
@@ -128,7 +116,6 @@
 	<div
 		data-testid="curtain-gate-overlay"
 		data-lifting={isLifting ? 'true' : 'false'}
-		data-lite={isLite ? 'true' : 'false'}
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="curtain-couple-title"
@@ -163,7 +150,7 @@
 			<div class="relative flex w-full max-w-2xl flex-col items-center">
 				<!-- Eyebrow -->
 				<p
-					class="gate-rise font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+					class="gate-rise font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 					style="--d: 200ms;"
 				>
 					Pernikahan
@@ -172,7 +159,7 @@
 				<!-- Names -->
 				<h2
 					id="curtain-couple-title"
-					class="mt-7 font-editorial font-light text-ink-primary italic sm:mt-9"
+					class="mt-7 font-editorial font-normal text-ink-primary italic sm:mt-9"
 				>
 					<span class="block overflow-hidden px-2 pb-2">
 						<span
@@ -201,28 +188,28 @@
 						</span>
 					</span>
 				</h2>
-				
+
 				<!-- Full names, quiet -->
 				<div
-					class="gate-rise mt-5 flex flex-col items-center gap-1.5 font-display text-[10px] tracking-[0.18em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:text-xs sm:tracking-[0.28em]"
+					class="gate-rise mt-5 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
 					style="--d: 680ms;"
 				>
-					<span class="whitespace-nowrap">{COUPLE.groom.fullName}</span>
+					<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
 					<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
-					<span class="whitespace-nowrap">{COUPLE.bride.fullName}</span>
+					<span class="sm:whitespace-nowrap">{COUPLE.bride.fullName}</span>
 				</div>
 
 				<!-- Guest -->
 				<div class="gate-rise mt-9 sm:mt-11" style="--d: 800ms;">
 					<p
 						data-testid="curtain-salutation"
-						class="font-editorial text-base text-ink-secondary italic sm:text-lg"
+						class="font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base"
 					>
 						Kepada Yth. Bapak / Ibu / Saudara/i
 					</p>
 					<p
 						data-testid="curtain-guest-name"
-						class="mt-1.5 font-editorial text-3xl leading-tight font-medium wrap-break-word text-ink-primary sm:text-4xl"
+						class="mt-1.5 font-editorial text-3xl leading-tight font-semibold wrap-break-word text-ink-primary sm:text-4xl"
 					>
 						{displayGuest}
 					</p>
@@ -255,7 +242,7 @@
 							<span class="seal-mono" aria-hidden="true">{initialGroom}<i>&amp;</i>{initialBride}</span>
 							<span class="sr-only">Menyiapkan undangan</span>
 						</div>
-						<p class="mt-4 font-editorial text-sm text-ink-secondary/80 italic">Menyiapkan undangan…</p>
+						<p class="mt-4 font-sans text-sm font-medium text-ink-secondary">Menyiapkan undangan…</p>
 					{:else}
 						<button
 							type="button"
@@ -271,9 +258,9 @@
 							<span class="seal-mono" aria-hidden="true">{initialGroom}<i>&amp;</i>{initialBride}</span>
 						</button>
 						<span
-							class="gate-cta-label mt-4 inline-flex items-center gap-2 font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]"
+							class="gate-cta-label mt-4 inline-flex items-center gap-2 font-display text-xs font-semibold tracking-[0.22em] text-ink-brand uppercase sm:text-[0.8125rem] sm:tracking-[0.28em]"
 						>
-							<Icon name="envelope-open" size={14} />
+							<Icon name="envelope-open" size={16} />
 							{isLifting ? 'Membuka' : 'Buka Undangan'}
 						</span>
 					{/if}
@@ -340,10 +327,6 @@
 			rgba(230, 206, 188, 0.35) 100%
 		);
 	}
-	.gate-root[data-lite='true'] .gate-door::before {
-		opacity: 0.22;
-		mix-blend-mode: normal;
-	}
 
 	/* ---------- Seal ---------- */
 	.seal {
@@ -391,21 +374,21 @@
 	}
 
 	/* ---------- Entrance ---------- */
-	.gate-root:not([data-lite='true']) .gate-frame {
+	.gate-root .gate-frame {
 		animation: gate-fade 1.4s var(--ease-out) 60ms both;
 	}
-	.gate-root:not([data-lite='true']) .gate-rise {
+	.gate-root .gate-rise {
 		animation: gate-rise 0.95s var(--ease-out) var(--d, 0ms) both;
 	}
-	.gate-root:not([data-lite='true']) .gate-name {
+	.gate-root .gate-name {
 		animation: gate-name 1.15s var(--ease-out) var(--d, 0ms) both;
 	}
-	.gate-root:not([data-lite='true']) .gate-line {
+	.gate-root .gate-line {
 		transform-origin: center;
 		animation: gate-line 1.1s var(--ease-out) 640ms both;
 	}
-	.gate-root:not([data-lite='true']) .seal-ready,
-	.gate-root:not([data-lite='true']) .gate-cta-label {
+	.gate-root .seal-ready,
+	.gate-root .gate-cta-label {
 		animation: gate-fade 0.7s var(--ease-out) both;
 	}
 
@@ -447,7 +430,7 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.gate-root:not([data-lite='true']) .seal-ready:hover {
+		.gate-root .seal-ready:hover {
 			transform: scale(1.04);
 			box-shadow:
 				0 14px 30px -10px rgba(110, 47, 32, 0.7),
@@ -456,21 +439,17 @@
 	}
 
 	/* ---------- Opening: stage fades, doors part ---------- */
-	.gate-root[data-lifting='true']:not([data-lite='true']) .gate-stage {
+	.gate-root[data-lifting='true'] .gate-stage {
 		will-change: transform, opacity;
 		animation: gate-stage-exit 0.4s var(--ease-exit) forwards;
 	}
-	.gate-root[data-lifting='true']:not([data-lite='true']) .gate-door-left {
+	.gate-root[data-lifting='true'] .gate-door-left {
 		will-change: transform;
 		animation: gate-part-left 1.1s var(--ease-door) 260ms forwards;
 	}
-	.gate-root[data-lifting='true']:not([data-lite='true']) .gate-door-right {
+	.gate-root[data-lifting='true'] .gate-door-right {
 		will-change: transform;
 		animation: gate-part-right 1.1s var(--ease-door) 260ms forwards;
-	}
-
-	.gate-root[data-lifting='true'][data-lite='true'] {
-		animation: gate-lite-fade 0.28s ease-out forwards;
 	}
 
 	@keyframes gate-stage-exit {
@@ -487,11 +466,6 @@
 	@keyframes gate-part-right {
 		to {
 			transform: translate3d(101%, 0, 0);
-		}
-	}
-	@keyframes gate-lite-fade {
-		to {
-			opacity: 0;
 		}
 	}
 

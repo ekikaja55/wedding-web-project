@@ -31,7 +31,8 @@
 		| 'clock'
 		| 'send'
 		| 'gauge'
-		| 'menu';
+		| 'menu'
+		| 'grip';
 
 	interface Props {
 		name: IconName;
@@ -290,5 +291,12 @@
 			d="M3.75 6.75A.75.75 0 0 1 4.5 6h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75m0 5.25a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75m0 5.25a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75"
 			clip-rule="evenodd"
 		/>
+	{:else if name === 'grip'}
+		<circle cx="9" cy="6.5" r="1.5" fill="currentColor" />
+		<circle cx="15" cy="6.5" r="1.5" fill="currentColor" />
+		<circle cx="9" cy="12" r="1.5" fill="currentColor" />
+		<circle cx="15" cy="12" r="1.5" fill="currentColor" />
+		<circle cx="9" cy="17.5" r="1.5" fill="currentColor" />
+		<circle cx="15" cy="17.5" r="1.5" fill="currentColor" />
 	{/if}
 </svg>

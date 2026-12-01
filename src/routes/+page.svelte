@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { COUPLE, EVENT, SITE } from '#lib/constants.ts';
+	import Icon from '#lib/components/icons/Icon.svelte';
 	import AudioFab from '#lib/components/public/AudioFab.svelte';
-	// import PerformanceLiteBadge from '#lib/components/public/PerformanceLiteBadge.svelte';
 	import BackToTopFab from '#lib/components/public/BackToTopFab.svelte';
 	import CurtainGate from '#lib/components/public/CurtainGate.svelte';
 	import ScrollRibbon from '#lib/components/public/ScrollRibbon.svelte';
@@ -85,6 +86,28 @@
 	<meta name="twitter:image" content={ogImageUrl} />
 </svelte:head>
 
+<!-- Admin-only Maintenance Reminder Strip -->
+{#if data.isAdmin && data.maintenanceMode}
+	<div
+		role="status"
+		data-testid="admin-maintenance-preview-banner"
+		class="fixed top-4 left-1/2 z-[60] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-full border border-status-error/55 bg-surface px-4 py-2 text-xs font-medium text-ink-primary shadow-md"
+	>
+		<span class="inline-flex items-center gap-2 text-status-error">
+			<span class="size-2 rounded-full bg-status-error" aria-hidden="true"></span>
+			<strong class="font-semibold">Mode Pemeliharaan Aktif</strong>
+		</span>
+		<span class="hidden text-ink-secondary sm:inline">Tamu publik belum dapat melihat undangan.</span>
+		<a
+			href={resolve('/admin/overview')}
+			class="inline-flex items-center gap-1 rounded-full bg-ink-brand px-3 py-1 text-xs font-semibold text-surface transition-colors hover:bg-ink-primary"
+		>
+			<span>Atur di Admin</span>
+			<Icon name="arrow-right" size={12} />
+		</a>
+	</div>
+{/if}
+
 <!-- Full-Screen Seamless Two-Stage Curtain Gate Overlay (Preloader -> "Lihat Undangan") -->
 <CurtainGate
 	guestName={data.guestName}
@@ -98,7 +121,6 @@
 		: 'pointer-events-none invisible opacity-0'}
 >
 	<AudioFab bind:this={audioController} />
-	<!-- <PerformanceLiteBadge /> -->
 	<FloatingNav isAdmin={data.isAdmin} />
 	<BackToTopFab />
 </div>

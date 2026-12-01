@@ -32,9 +32,10 @@ const font = (pkg, weight, style) => {
 };
 
 const fonts = `
-@font-face{font-family:'CG';font-style:italic;font-weight:300;src:url(data:font/woff2;base64,${font("cormorant-garamond", 300, "italic")}) format('woff2');}
-@font-face{font-family:'CG';font-style:italic;font-weight:400;src:url(data:font/woff2;base64,${font("cormorant-garamond", 400, "italic")}) format('woff2');}
-@font-face{font-family:'CZ';font-weight:400;src:url(data:font/woff2;base64,${font("cinzel", 400, "normal")}) format('woff2');}
+@font-face{font-family:'CG';font-style:italic;font-weight:500;src:url(data:font/woff2;base64,${font("cormorant-garamond", 500, "italic")}) format('woff2');}
+@font-face{font-family:'CG';font-style:italic;font-weight:600;src:url(data:font/woff2;base64,${font("cormorant-garamond", 600, "italic")}) format('woff2');}
+@font-face{font-family:'CZ';font-weight:600;src:url(data:font/woff2;base64,${font("cinzel", 600, "normal")}) format('woff2');}
+@font-face{font-family:'CZ';font-weight:700;src:url(data:font/woff2;base64,${font("cinzel", 700, "normal")}) format('woff2');}
 `;
 
 let art = "";
@@ -47,31 +48,32 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 ${fonts}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1200px;height:630px;background:#f4ece2;color:#241610;overflow:hidden;position:relative}
-.art{position:absolute;inset:0;background:url(${art}) center/cover;mix-blend-mode:multiply;opacity:.38}
-.halo{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(250,246,240,.78) 0%,rgba(244,236,226,.5) 60%,rgba(230,206,188,.35) 100%)}
-.f1{position:absolute;inset:26px;border:1px solid rgba(142,65,46,.32)}
-.f2{position:absolute;inset:40px;border:1px solid rgba(142,65,46,.16)}
-.dot{position:absolute;left:50%;width:9px;height:9px;background:#8e412e;transform:translate(-50%,-50%) rotate(45deg)}
-.stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.label{font-family:'CZ';font-size:19px;letter-spacing:.55em;color:#8e412e;text-transform:uppercase;padding-left:.55em}
-.name{font-family:'CG';font-style:italic;font-weight:300;font-size:128px;line-height:.95;color:#241610}
+.art{position:absolute;inset:0;background:url(${art}) center/cover;mix-blend-mode:multiply;opacity:.34}
+.halo{position:absolute;inset:0;background:radial-gradient(ellipse 68% 72% at 50% 50%,rgba(250,246,240,.92) 0%,rgba(244,236,226,.76) 54%,rgba(230,206,188,.34) 100%)}
+.f1{position:absolute;inset:26px;border:1.5px solid rgba(142,65,46,.42)}
+.f2{position:absolute;inset:40px;border:1px solid rgba(142,65,46,.22)}
+.dot{position:absolute;left:50%;width:10px;height:10px;background:#8e412e;transform:translate(-50%,-50%) rotate(45deg)}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 72px}
+.label{font-family:'CZ';font-weight:700;font-size:24px;letter-spacing:.36em;color:#8e412e;text-transform:uppercase;padding-left:.36em}
+.name{font-family:'CG';font-style:italic;font-weight:500;font-size:138px;line-height:.92;color:#241610}
 .amp-row{display:flex;align-items:center;gap:28px;margin:2px 0;color:#8e412e}
-.amp-row i{display:block;width:110px;height:1px;background:rgba(186,111,77,.75)}
-.amp{font-family:'CG';font-style:italic;font-weight:400;font-size:52px;line-height:1}
-.full{font-family:'CZ';font-size:15px;letter-spacing:.24em;color:#5c3d31;text-transform:uppercase;margin-top:22px;white-space:nowrap}
-.full b{color:#ba6f4d;font-weight:400;margin:0 12px}
-.meta{font-family:'CG';font-style:italic;font-weight:400;font-size:27px;color:#5c3d31;margin-top:14px}
+.amp-row i{display:block;width:116px;height:1.5px;background:rgba(142,65,46,.65)}
+.amp{font-family:'CG';font-style:italic;font-weight:600;font-size:56px;line-height:1}
+.full{font-family:'CZ';font-weight:700;font-size:20px;letter-spacing:.14em;color:#3d241b;text-transform:uppercase;margin-top:24px;white-space:nowrap}
+.full b{color:#8e412e;font-weight:700;margin:0 14px}
+.meta{font-family:'CG';font-style:italic;font-weight:600;font-size:36px;color:#241610;margin-top:12px}
+.meta span{color:#8e412e;margin:0 12px}
 </style></head><body>
 ${art ? '<div class="art"></div>' : ""}<div class="halo"></div>
 <div class="f1"></div><div class="f2"></div>
 <span class="dot" style="top:26px"></span><span class="dot" style="top:604px"></span>
 <div class="stage">
   <div class="label">${CONFIG.label}</div>
-  <div class="name" style="margin-top:26px">${CONFIG.groomNickname}</div>
+  <div class="name" style="margin-top:18px">${CONFIG.groomNickname}</div>
   <div class="amp-row"><i></i><span class="amp">&amp;</span><i></i></div>
   <div class="name">${CONFIG.brideNickname}</div>
   <div class="full">${CONFIG.groomFull}<b>·</b>${CONFIG.brideFull}</div>
-  <div class="meta">${CONFIG.date}<span style="color:#ba6f4d;margin:0 10px">·</span>${CONFIG.city}</div>
+  <div class="meta">${CONFIG.date}<span>·</span>${CONFIG.city}</div>
 </div>
 </body></html>`;
 
@@ -84,6 +86,6 @@ await page.setContent(html, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);
 
 mkdirSync(dirname(resolve(CONFIG.out)), { recursive: true });
-await page.screenshot({ path: resolve(CONFIG.out), type: "jpeg", quality: 90 });
+await page.screenshot({ path: resolve(CONFIG.out), type: "jpeg", quality: 92 });
 await browser.close();
 console.log(`OG image dibuat: ${CONFIG.out}`);

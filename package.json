@@ -58,6 +58,7 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
+		"@dnd-kit/svelte": "^0.5.3",
 		"@upstash/redis": "^1.41.1",
 		"gsap": "^3.15.1"
 	}

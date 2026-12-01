@@ -5,7 +5,7 @@
 	 * Static guide is cached in lazily created offscreen tiles.
 	 * Per-frame work: draw visible guide tiles + one culled partial Path2D (+ optional dot).
 	 */
-	import { liteMode, prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
+	import { prefersReducedMotion } from '#lib/stores/performance.svelte.ts';
 
 	interface Point {
 		x: number;
@@ -38,7 +38,7 @@
 
 	// ---------- Pengaturan tampilan ----------
 	type Intensity = 'subtle' | 'balanced' | 'rich';
-	const INTENSITY: Intensity = 'balanced';
+	const INTENSITY = 'balanced' as Intensity;
 	const IDLE_FADE = false; // garis memudar saat scroll berhenti
 	const IDLE_DELAY_MS = 900;
 	const IDLE_FADE_MS = 700;
@@ -260,10 +260,9 @@
 		const ctx = canvasEl.getContext('2d', { alpha: true });
 		if (!ctx) return;
 
-		const baseLite = liteMode.active;
 		let autoLite = false;
-		const isLite = () => baseLite || autoLite;
-		const maxDpr = () => (autoLite ? 1 : baseLite ? 1.5 : 2);
+		const isLite = () => autoLite;
+		const maxDpr = () => (autoLite ? 1 : 2);
 
 		let rafId = 0;
 		let resizeRafId = 0;
@@ -281,6 +280,8 @@
 		let primaryGradient: CanvasGradient | null = null;
 		let haloGradient: CanvasGradient | null = null;
 
+		// Imperative Canvas 2D offscreen tile cache (non-reactive)
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
 		const tiles = new Map<number, Tile>();
 		let maxTiles = 4;
 
@@ -325,10 +326,11 @@
 
 			const yOffset = -index * TILE_H;
 
+			const mobileGuideScale = docW < 640 ? 0.62 : 1;
 			const guide = makeLayer();
 			const gctx = guide.getContext('2d')!;
 			gctx.setTransform(dpr, 0, 0, dpr, 0, yOffset * dpr);
-			gctx.strokeStyle = `rgba(186, 111, 77, ${STYLE.guideA})`;
+			gctx.strokeStyle = `rgba(186, 111, 77, ${STYLE.guideA * mobileGuideScale})`;
 			gctx.lineWidth = STYLE.guideW;
 			gctx.lineCap = 'round';
 			gctx.stroke(primaryTrackPath);
@@ -402,7 +404,7 @@
 		};
 
 		const monitorFrame = (now: number) => {
-			if (baseLite || autoLite || reducedMotion) return;
+			if (autoLite || reducedMotion) return;
 			if (lastRenderTs !== 0) {
 				const gap = now - lastRenderTs;
 				if (gap < 100) {
@@ -497,9 +499,12 @@
 			ctx.lineCap = 'round';
 			ctx.lineJoin = 'round';
 
+			const mobileDrawnScale = vw < 640 ? 0.65 : 1;
+			const drawnAlpha = STYLE.drawnA * mobileDrawnScale;
+
 			// Reduced motion: tampilkan garis penuh, statis
 			if (reducedMotion) {
-				ctx.strokeStyle = `rgba(142, 65, 46, ${STYLE.drawnA})`;
+				ctx.strokeStyle = `rgba(142, 65, 46, ${drawnAlpha})`;
 				ctx.lineWidth = STYLE.drawnW;
 				ctx.setLineDash(STYLE.dash);
 				ctx.stroke(primaryTrackPath);
@@ -539,8 +544,8 @@
 			} else {
 				// Ekor memudar: penuh di atas ujung, transparan tepat di ujung
 				const g = ctx.createLinearGradient(0, point.y - FADE_LEN, 0, point.y);
-				g.addColorStop(0, `rgba(142, 65, 46, ${STYLE.drawnA})`);
-				g.addColorStop(0.55, `rgba(142, 65, 46, ${STYLE.drawnA})`);
+				g.addColorStop(0, `rgba(142, 65, 46, ${drawnAlpha})`);
+				g.addColorStop(0.55, `rgba(142, 65, 46, ${drawnAlpha})`);
 				g.addColorStop(1, 'rgba(142, 65, 46, 0)');
 				ctx.strokeStyle = g;
 			}
@@ -571,7 +576,7 @@
 				} else {
 					ctx.beginPath();
 					ctx.arc(point.x, point.y, STYLE.dot, 0, Math.PI * 2);
-					ctx.fillStyle = 'rgba(142, 65, 46, 0.7)';
+					ctx.fillStyle = `rgba(142, 65, 46, ${0.7 * mobileDrawnScale})`;
 					ctx.fill();
 				}
 			}

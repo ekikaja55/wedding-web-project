@@ -7,11 +7,7 @@
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
 		guestName: string | null;
@@ -25,14 +21,10 @@
 	let sectionEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
 	let isLit = $state(true);
-	let reducedMotion = $state(false);
-
-	const isLite = $derived(liteMode.active || reducedMotion);
 
 	// 1. Start entrance choreography once the curtain opens
 	$effect(() => {
 		if (typeof window === 'undefined') return;
-		reducedMotion = prefersReducedMotion();
 
 		if (!curtainOpened || hasRevealed) return;
 
@@ -63,7 +55,6 @@
 	id="hero"
 	aria-labelledby="hero-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	data-lit={isLit ? 'true' : 'false'}
 	class="hero-section relative z-10 flex min-h-dvh w-full flex-col items-center justify-center overflow-clip px-6 pt-20 pb-16 text-center sm:px-10 sm:pt-16"
 >
@@ -98,14 +89,14 @@
 		<p
 			data-hero-reveal
 			style="--reveal-delay: 120ms;"
-			class="max-w-md font-editorial text-lg leading-snug text-ink-secondary italic sm:text-xl"
+			class="max-w-md font-editorial text-xl leading-snug font-medium text-ink-secondary italic sm:text-2xl"
 		>
 			Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
 		</p>
 
 		<!-- Eyebrow -->
 		<div data-hero-reveal style="--reveal-delay: 200ms;" class="mt-8 sm:mt-10">
-			<p class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]">
+			<p class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]">
 				Pernikahan
 			</p>
 		</div>
@@ -114,7 +105,7 @@
 		<div class="hero-names-parallax w-full">
 			<h1
 				id="hero-heading"
-				class="mt-6 font-editorial font-light text-ink-primary italic sm:mt-8"
+				class="mt-6 font-editorial font-normal text-ink-primary italic sm:mt-8"
 			>
 				<span class="block overflow-hidden px-2 pb-3">
 					<span
@@ -163,11 +154,11 @@
 		<div
 			data-hero-reveal
 			style="--reveal-delay: 640ms;"
-			class="mt-5 flex flex-col items-center gap-1.5 font-display text-[10px] tracking-[0.18em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:text-xs sm:tracking-[0.28em]"
+			class="mt-5 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
 		>
-			<span class="whitespace-nowrap">{COUPLE.groom.fullName}</span>
+			<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
 			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
-			<span class="whitespace-nowrap">{COUPLE.bride.fullName}</span>
+			<span class="sm:whitespace-nowrap">{COUPLE.bride.fullName}</span>
 		</div>
 
 		<!-- Event details: one open row, no boxes -->
@@ -187,32 +178,32 @@
 				class="grid grid-cols-1 divide-y divide-ink-brand/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
 			>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
 						Tanggal
 					</dt>
-					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						{EVENT.displayDate.split(', ')[1]}
 					</dd>
-					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
+					<dd class="mt-2 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
 						{EVENT.displayDate.split(', ')[0]}
 					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
 						Waktu
 					</dt>
-					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						{EVENT.displayTime}
 					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase">
+					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
 						Lokasi
 					</dt>
-					<dd class="mt-3 font-editorial text-3xl leading-none font-medium text-ink-primary">
+					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						Erlangga 2
 					</dd>
-					<dd class="mt-2 font-editorial text-base text-ink-secondary italic">
+					<dd class="mt-2 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
 						Denpasar Barat 80113
 					</dd>
 				</div>
@@ -229,23 +220,25 @@
 
 		<!-- Guest: plain letter-style text -->
 		<div data-hero-reveal style="--reveal-delay: 900ms;" class="mt-12 sm:mt-14">
-			<p class="font-editorial text-base text-ink-secondary italic sm:text-lg">
+			<p class="font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
 				Kepada Yth. Bapak / Ibu / Saudara/i
 			</p>
 			<p
 				data-testid="guest-name"
-				class="mt-1.5 font-editorial text-3xl leading-tight font-medium wrap-break-word text-ink-primary sm:text-5xl"
+				class="mt-1.5 font-editorial text-3xl leading-tight font-semibold wrap-break-word text-ink-primary sm:text-5xl"
 			>
 				{displayGuest}
 			</p>
-			<p class="mt-1 font-editorial text-base text-ink-secondary italic">Di Tempat</p>
+			<p class="mt-1 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
+				Di Tempat
+			</p>
 		</div>
 
 		<!-- Honor line -->
 		<p
 			data-hero-reveal
 			style="--reveal-delay: 1000ms;"
-			class="mt-8 max-w-lg font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl"
+			class="mt-8 max-w-lg font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base"
 		>
 			Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir
 			memberikan doa restu.
@@ -255,11 +248,11 @@
 		<div data-hero-reveal style="--reveal-delay: 1100ms;" class="mt-9">
 			<a
 				href="#couple"
-				class="hero-cta group inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand px-8 py-3 font-display text-[11px] tracking-[0.4em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface"
+				class="hero-cta group inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
 			>
 				<span>Telusuri Acara</span>
 				<span class="hero-cta-arrow inline-flex">
-					<Icon name="arrow-down" size={14} />
+					<Icon name="arrow-down" size={16} />
 				</span>
 			</a>
 		</div>
@@ -318,7 +311,7 @@
 		outline-offset: 4px;
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.hero-section:not([data-lite='true']) .hero-cta:hover .hero-cta-arrow {
+		.hero-section .hero-cta:hover .hero-cta-arrow {
 			transform: translateY(3px);
 		}
 	}
@@ -326,11 +319,11 @@
 	/* ---------- Scroll-driven parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.hero-section:not([data-lite='true']) {
+			.hero-section {
 				view-timeline-name: --hero-stage;
 				view-timeline-axis: block;
 			}
-			.hero-section:not([data-lite='true']) .hero-names-parallax {
+			.hero-section .hero-names-parallax {
 				animation: hero-names-scroll linear both;
 				animation-timeline: --hero-stage;
 				animation-range: exit 0% exit 100%;
@@ -344,15 +337,6 @@
 		to {
 			translate: 0 24px;
 		}
-	}
-
-	/* ---------- Lite & reduced motion: instant final state ---------- */
-	.hero-section[data-lite='true'] [data-hero-line],
-	.hero-section[data-lite='true'] [data-hero-mask-inner],
-	.hero-section[data-lite='true'] [data-hero-reveal] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

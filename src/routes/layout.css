@@ -78,7 +78,7 @@
 		background-color: var(--bg-canvas);
 		color: var(--ink-primary);
 		font-family: var(--font-sans);
-		font-size: 16px;
+		font-size: 100%;
 		line-height: 1.6;
 		text-rendering: optimizeLegibility;
 		-webkit-text-size-adjust: 100%;
@@ -250,23 +250,6 @@
 /* Isolate embedded iframe paint/layout from document compositing */
 .map-frame-contain {
 	contain: layout paint;
-}
-
-/* Lite Mode overrides for low-end mobile GPUs */
-[data-lite-mode='true'] * {
-	backdrop-filter: none !important;
-	-webkit-backdrop-filter: none !important;
-}
-
-[data-lite-mode='true'] .animate-seal-slow,
-[data-lite-mode='true'] .animate-soundbar,
-[data-lite-mode='true'] .animate-ping {
-	animation: none !important;
-}
-
-[data-lite-mode='true'] .arch-watermark-numeral,
-[data-lite-mode='true'] .arch-section-pill {
-	transition: none !important;
 }
 
 /* Soundwave & Seal Keyframes */

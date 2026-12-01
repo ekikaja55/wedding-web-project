@@ -6,23 +6,15 @@
 	 */
 	import { COUPLE, QURAN_VERSE } from '#lib/constants.ts';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
-	import {
-		liteMode,
-		observeSectionLit,
-		prefersReducedMotion
-	} from '#lib/stores/performance.svelte.ts';
+	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	let sectionEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
 	let isLit = $state(false);
-	let reducedMotion = $state(false);
-
-	const isLite = $derived(liteMode.active || reducedMotion);
 
 	// 1. Reveal once when the section approaches the viewport
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
-		reducedMotion = prefersReducedMotion();
 
 		if (hasRevealed) return;
 		if (typeof IntersectionObserver === 'undefined') {
@@ -57,7 +49,6 @@
 	id="couple"
 	aria-labelledby="couple-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	data-lite={isLite ? 'true' : 'false'}
 	class="couple-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
@@ -76,14 +67,14 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-[10px] tracking-[0.5em] text-ink-brand uppercase sm:text-[11px]"
+				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
 			>
 				Mempelai
 			</p>
 
 			<h2
 				id="couple-heading"
-				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-light text-ink-primary italic"
+				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
 					<span data-rv-mask style="--d: 120ms;" class="block">Dua insan, satu ikatan</span>
@@ -122,7 +113,7 @@
 			<blockquote
 				data-rv
 				style="--d: 620ms;"
-				class="mt-8 font-editorial text-xl leading-relaxed text-ink-secondary italic sm:text-2xl"
+				class="mt-8 font-editorial text-xl leading-relaxed font-medium text-ink-primary italic sm:text-2xl"
 			>
 				&ldquo;{QURAN_VERSE.translation}&rdquo;
 			</blockquote>
@@ -130,7 +121,7 @@
 			<figcaption
 				data-rv
 				style="--d: 720ms;"
-				class="mt-6 font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]"
+				class="mt-6 font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]"
 			>
 				{QURAN_VERSE.reference}
 			</figcaption>
@@ -150,11 +141,11 @@
 				</span>
 
 				<div class="relative">
-					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+					<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
 						Mempelai Pria
 					</p>
 					<h3
-						class="mt-5 font-editorial text-4xl leading-[1.08] font-light text-ink-primary italic sm:text-5xl"
+						class="mt-5 font-editorial text-4xl leading-[1.08] font-normal text-ink-primary italic sm:text-5xl"
 					>
 						{COUPLE.groom.fullName}
 					</h3>
@@ -162,7 +153,7 @@
 						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-0 lg:ml-auto"
 						aria-hidden="true"
 					></span>
-					<p class="mt-6 font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl">
+					<p class="mt-6 font-sans text-[0.9375rem] leading-relaxed text-ink-primary sm:text-base">
 						{COUPLE.groom.lineage}
 					</p>
 				</div>
@@ -194,11 +185,11 @@
 				</span>
 
 				<div class="relative">
-					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
+					<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
 						Mempelai Wanita
 					</p>
 					<h3
-						class="mt-5 font-editorial text-4xl leading-[1.08] font-light text-ink-primary italic sm:text-5xl"
+						class="mt-5 font-editorial text-4xl leading-[1.08] font-normal text-ink-primary italic sm:text-5xl"
 					>
 						{COUPLE.bride.fullName}
 					</h3>
@@ -206,7 +197,7 @@
 						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-auto lg:ml-0"
 						aria-hidden="true"
 					></span>
-					<p class="mt-6 font-editorial text-lg leading-relaxed text-ink-secondary sm:text-xl">
+					<p class="mt-6 font-sans text-[0.9375rem] leading-relaxed text-ink-primary sm:text-base">
 						{COUPLE.bride.lineage}
 					</p>
 				</div>
@@ -266,16 +257,16 @@
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.couple-section:not([data-lite='true']) {
+			.couple-section {
 				view-timeline-name: --couple-stage;
 				view-timeline-axis: block;
 			}
-			.couple-section:not([data-lite='true']) .couple-watermark {
+			.couple-section .couple-watermark {
 				animation: couple-watermark-scroll linear both;
 				animation-timeline: --couple-stage;
 				animation-range: cover 0% cover 100%;
 			}
-			.couple-section:not([data-lite='true']) .couple-ghost {
+			.couple-section .couple-ghost {
 				animation: couple-ghost-scroll linear both;
 				animation-timeline: --couple-stage;
 				animation-range: cover 20% cover 80%;
@@ -297,15 +288,6 @@
 		to {
 			translate: 0 -14px;
 		}
-	}
-
-	/* ---------- Lite & reduced motion: instant final state ---------- */
-	.couple-section[data-lite='true'] [data-rv],
-	.couple-section[data-lite='true'] [data-rv-mask],
-	.couple-section[data-lite='true'] [data-rv-line] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

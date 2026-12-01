@@ -1,7 +1,12 @@
+import { error } from '@sveltejs/kit';
 import { asc, count, desc, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
-import { getCommentLockStatus, recordProductionVisit } from '#lib/server/redis.ts';
+import {
+	getCommentLockStatus,
+	getMaintenanceStatus,
+	recordProductionVisit
+} from '#lib/server/redis.ts';
 import { GUESTBOOK, type AttendanceStatus } from '#lib/constants.ts';
 import { parseGuestName } from '#lib/utils/guest-query.ts';
 import { createLogger } from '#lib/utils/logger.ts';
@@ -59,8 +64,23 @@ export const load: PageServerLoad = async ({
 	isDataRequest,
 	url,
 	locals,
+	setHeaders,
 	getClientAddress
 }) => {
+	const isAdmin = Boolean(locals.user);
+	const maintenance = await getMaintenanceStatus(isAdmin);
+
+	if (maintenance.enabled && !isAdmin) {
+		setHeaders({
+			'cache-control': 'no-store, no-cache, must-revalidate',
+			'retry-after': '3600'
+		});
+		error(
+			503,
+			'Undangan sedang dalam tahap penyempurnaan singkat. Mohon berkenan kembali beberapa saat lagi.'
+		);
+	}
+
 	let clientIp = '127.0.0.1';
 	try {
 		clientIp = getClientAddress();
@@ -70,8 +90,8 @@ export const load: PageServerLoad = async ({
 
 	const guestName = parseGuestName(url);
 
-	// Fire-and-forget production visit tracking for real human document navigations only
-	if (isHumanDocumentNavigation(request, isDataRequest)) {
+	// Fire-and-forget production visit tracking for real human document navigations only (skip during maintenance)
+	if (!maintenance.enabled && isHumanDocumentNavigation(request, isDataRequest)) {
 		void recordProductionVisit(clientIp, guestName);
 	}
 
@@ -126,6 +146,7 @@ export const load: PageServerLoad = async ({
 		totalComments: commentsResult.totalComments,
 		commentsError: commentsResult.commentsError,
 		rateLimitRemainingSeconds: lockStatus.retryAfterSeconds,
-		isAdmin: Boolean(locals.user)
+		isAdmin,
+		maintenanceMode: maintenance.enabled
 	};
 };

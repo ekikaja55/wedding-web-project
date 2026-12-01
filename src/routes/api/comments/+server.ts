@@ -1,8 +1,12 @@
 import { json } from '@sveltejs/kit';
-import { asc, count, desc, sql } from 'drizzle-orm';
+import { asc, count, desc, min, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { guestComment } from '#lib/server/db/schema.ts';
-import { consumeCommentAttempt, getCommentLockStatus } from '#lib/server/redis.ts';
+import {
+	consumeCommentAttempt,
+	getCommentLockStatus,
+	getMaintenanceStatus
+} from '#lib/server/redis.ts';
 import { GUESTBOOK, type AttendanceStatus } from '#lib/constants.ts';
 import { createLogger } from '#lib/utils/logger.ts';
 import type { RequestHandler } from './$types';
@@ -29,7 +33,14 @@ function resolveIp(getClientAddress: () => string): string {
 	}
 }
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, locals }) => {
+	if (!locals.user && (await getMaintenanceStatus()).enabled) {
+		return json(
+			{ error: 'Undangan sedang dalam tahap penyempurnaan singkat. Silakan coba beberapa saat lagi.' },
+			{ status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '3600' } }
+		);
+	}
+
 	const rawOffset = Number(url.searchParams.get('offset') ?? '0');
 	const rawLimit = Number(url.searchParams.get('limit') ?? String(GUESTBOOK.pageSize));
 
@@ -75,7 +86,14 @@ export const GET: RequestHandler = async ({ url }) => {
 	}
 };
 
-export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, locals, getClientAddress }) => {
+	if (!locals.user && (await getMaintenanceStatus()).enabled) {
+		return json(
+			{ error: 'Undangan sedang dalam tahap penyempurnaan singkat. Silakan coba beberapa saat lagi.' },
+			{ status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '3600' } }
+		);
+	}
+
 	const clientIp = resolveIp(getClientAddress);
 
 	const currentLock = await getCommentLockStatus(clientIp);
@@ -127,13 +145,19 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	}
 
 	try {
+		const [minRow] = await db
+			.select({ minVal: min(guestComment.orderIndex) })
+			.from(guestComment);
+		const nextOrderIndex =
+			typeof minRow?.minVal === 'number' ? minRow.minVal - 1 : 0;
+
 		const [inserted] = await db
 			.insert(guestComment)
 			.values({
 				senderName,
 				attendance,
 				message,
-				orderIndex: 0
+				orderIndex: nextOrderIndex
 			})
 			.returning();
 
