@@ -338,7 +338,7 @@
 						<!-- Groom Monumental Lockup -->
 						<span class="block overflow-hidden py-0.5">
 							<span data-curtain-mask-name class="block">
-								<span class="block text-[clamp(2.35rem,11.5vw,3.15rem)] leading-[0.96] tracking-[0.06em] sm:inline sm:text-5xl sm:leading-[1.05] sm:tracking-wide md:text-6xl lg:text-[4.25rem]">
+								<span class="block text-[clamp(2.1rem,9.8vw,2.9rem)] leading-[0.96] tracking-[0.06em] sm:inline sm:text-5xl sm:leading-[1.05] sm:tracking-wide md:text-6xl lg:text-[4.25rem]">
 									{COUPLE.groom.nickname}
 								</span>
 								<span class="mt-0.5 block text-[clamp(1.35rem,5.6vw,1.8rem)] leading-[1.08] font-semibold tracking-[0.08em] text-ink-primary/95 sm:mt-0 sm:ml-3 sm:inline sm:text-5xl sm:font-bold sm:tracking-wide md:text-6xl lg:text-[4.25rem]">
@@ -359,7 +359,7 @@
 						<!-- Bride Monumental Lockup -->
 						<span class="block overflow-hidden py-0.5">
 							<span data-curtain-mask-name class="block">
-								<span class="block text-[clamp(2.35rem,11.5vw,3.15rem)] leading-[0.96] tracking-[0.06em] sm:inline sm:text-5xl sm:leading-[1.05] sm:tracking-wide md:text-6xl lg:text-[4.25rem]">
+								<span class="block text-[clamp(2.1rem,9.8vw,2.9rem)] leading-[0.96] tracking-[0.06em] sm:inline sm:text-5xl sm:leading-[1.05] sm:tracking-wide md:text-6xl lg:text-[4.25rem]">
 									{COUPLE.bride.nickname}
 								</span>
 								<span class="mt-0.5 block text-[clamp(1.25rem,5.1vw,1.7rem)] leading-[1.08] font-semibold tracking-[0.06em] text-ink-primary/95 sm:mt-0 sm:ml-3 sm:inline sm:text-5xl sm:font-bold sm:tracking-wide md:text-6xl lg:text-[4.25rem]">

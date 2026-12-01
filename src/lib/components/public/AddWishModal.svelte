@@ -34,6 +34,18 @@
 	let fieldError = $state<string | null>(null);
 	let nameInputEl = $state<HTMLInputElement | null>(null);
 
+	function portal(node: HTMLElement) {
+		if (typeof document === 'undefined') return {};
+		document.body.appendChild(node);
+		return {
+			destroy() {
+				if (node.parentNode === document.body) {
+					document.body.removeChild(node);
+				}
+			}
+		};
+	}
+
 	$effect(() => {
 		if (open && !hasInitializedName && initialGuestName) {
 			senderName = initialGuestName;
@@ -41,8 +53,20 @@
 		}
 		if (open) {
 			fieldError = null;
-			setTimeout(() => nameInputEl?.focus(), 40);
+			setTimeout(() => nameInputEl?.focus({ preventScroll: true }), 40);
 		}
+	});
+
+	$effect(() => {
+		if (!open || typeof document === 'undefined') return;
+		const prevHtmlOverflow = document.documentElement.style.overflow;
+		const prevBodyOverflow = document.body.style.overflow;
+		document.documentElement.style.overflow = 'hidden';
+		document.body.style.overflow = 'hidden';
+		return () => {
+			document.documentElement.style.overflow = prevHtmlOverflow;
+			document.body.style.overflow = prevBodyOverflow;
+		};
 	});
 
 	const isLocked = $derived(rateLimitRemainingSeconds > 0);
@@ -135,23 +159,25 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/55 p-4 backdrop-blur-xs"
+		use:portal
+		class="fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-ink-primary/55 backdrop-blur-xs"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="add-wish-modal-title"
 		tabindex="-1"
 	>
-		<!-- Backdrop Click Target -->
-		<button
-			type="button"
-			aria-label="Tutup jendela ucapan"
-			onclick={() => !isSubmitting && onClose()}
-			class="fixed inset-0 h-full w-full cursor-default"
-			tabindex="-1"
-		></button>
+		<div class="relative flex min-h-full w-full p-4 py-6 sm:p-6">
+			<!-- Backdrop Click Target -->
+			<button
+				type="button"
+				aria-label="Tutup jendela ucapan"
+				onclick={() => !isSubmitting && onClose()}
+				class="fixed inset-0 z-0 h-full w-full cursor-default"
+				tabindex="-1"
+			></button>
 
-		<!-- Modal Container -->
-		<div class="arch-card arch-card-offset relative z-10 w-full max-w-lg bg-surface p-6 sm:p-8">
+			<!-- Modal Container -->
+			<div class="arch-card arch-card-offset relative z-10 m-auto w-full max-w-lg bg-surface p-5 sm:p-8">
 			<div class="flex items-start justify-between border-b border-hairline pb-4">
 				<div>
 					<span class="font-mono-tabular text-[11px] font-medium tracking-[0.2em] text-ink-brand uppercase">
@@ -357,6 +383,7 @@
 					</button>
 				</div>
 			</form>
+		</div>
 		</div>
 	</div>
 {/if}

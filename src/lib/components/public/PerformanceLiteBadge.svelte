@@ -75,6 +75,18 @@
 		isModalOpen = false;
 	}
 
+	function portal(node: HTMLElement) {
+		if (typeof document === 'undefined') return {};
+		document.body.appendChild(node);
+		return {
+			destroy() {
+				if (node.parentNode === document.body) {
+					document.body.removeChild(node);
+				}
+			}
+		};
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (isModalOpen && event.key === 'Escape') {
 			event.preventDefault();
@@ -113,21 +125,23 @@
 
 {#if isModalOpen}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/55 p-4 backdrop-blur-xs"
+		use:portal
+		class="fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-ink-primary/55 backdrop-blur-xs"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="lite-mode-modal-title"
 		tabindex="-1"
 	>
-		<button
-			type="button"
-			aria-label="Tutup jendela optimasi performa"
-			onclick={() => (isModalOpen = false)}
-			class="fixed inset-0 h-full w-full cursor-default"
-			tabindex="-1"
-		></button>
+		<div class="relative flex min-h-full w-full p-4 py-6 sm:p-6">
+			<button
+				type="button"
+				aria-label="Tutup jendela optimasi performa"
+				onclick={() => (isModalOpen = false)}
+				class="fixed inset-0 z-0 h-full w-full cursor-default"
+				tabindex="-1"
+			></button>
 
-		<div class="arch-card arch-card-offset relative z-10 w-full max-w-md border-[#D96B27] bg-surface p-6 sm:p-7">
+			<div class="arch-card arch-card-offset relative z-10 m-auto w-full max-w-md border-[#D96B27] bg-surface p-6 sm:p-7">
 			<div class="flex items-start justify-between border-b border-hairline pb-3.5">
 				<div class="flex items-center gap-2.5">
 					<span class="inline-flex h-9 w-9 items-center justify-center border border-[#D96B27] bg-[#FFF4EC] text-[#B84A0E]">
@@ -182,6 +196,7 @@
 					<span>Tetap Gunakan Animasi Penuh</span>
 				</button>
 			</div>
+		</div>
 		</div>
 	</div>
 {/if}

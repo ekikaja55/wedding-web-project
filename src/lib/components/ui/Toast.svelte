@@ -5,7 +5,7 @@
 
 {#if toast.items.length > 0}
 	<div
-		class="pointer-events-none fixed top-4 right-4 left-4 z-50 mx-auto flex max-w-md flex-col gap-2.5 sm:left-auto sm:mx-0 sm:w-full"
+		class="pointer-events-none fixed top-4 right-4 left-4 z-[110] mx-auto flex max-w-md flex-col gap-2.5 sm:left-auto sm:mx-0 sm:w-full"
 		aria-live="polite"
 		aria-atomic="false"
 	>

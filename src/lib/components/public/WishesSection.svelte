@@ -324,27 +324,23 @@
 			</div>
 		</div>
 
-		<!-- Guestbook Action Toolbar -->
-		<div class="mt-12 flex flex-col justify-between gap-4 border-b border-ink-brand/30 pb-5 sm:flex-row sm:items-center">
-			<div class="flex items-center gap-3.5">
-				<span class="flex h-11 w-11 items-center justify-center border border-ink-brand/35 bg-surface text-ink-brand">
-					<Icon name="chat" size={20} />
+		<!-- Guestbook Action Toolbar (Aligned with Architectural "THE INVITATION" Index Bar) -->
+		<div class="mt-12 flex flex-col justify-between gap-4 border-t border-b border-ink-brand/30 py-4 sm:flex-row sm:items-center sm:py-5">
+			<div class="flex flex-wrap items-center gap-3">
+				<span class="arch-section-pill font-mono-tabular text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-ink-brand uppercase sm:text-[13px] sm:tracking-[0.22em] {isLit ? 'is-lit' : ''}">
+					<span>{totalCount} UCAPAN TERSIMPAN</span>
 				</span>
-				<div>
-					<p class="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-ink-primary uppercase sm:text-[13px]">
-						{totalCount} Ucapan Tersimpan
-					</p>
-					<p class="text-sm font-medium text-ink-secondary">
-						Bagikan kebahagiaan dan doa terbaik Anda
-					</p>
-				</div>
+				<span class="hidden h-px w-8 bg-ink-brand/40 sm:inline-block" aria-hidden="true"></span>
+				<p class="font-editorial-italic text-lg font-semibold text-ink-secondary sm:text-xl">
+					Bagikan kebahagiaan dan doa terbaik Anda
+				</p>
 			</div>
 
 			<button
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="inline-flex min-h-12 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
+				class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 bg-ink-brand px-6 py-3.5 text-sm font-semibold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-ink-primary"
 			>
 				<Icon name="comment-plus" size={19} />
 				<span>Konfirmasi Kehadiran &amp; Ucapan</span>

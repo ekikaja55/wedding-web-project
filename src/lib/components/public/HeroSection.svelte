@@ -206,7 +206,7 @@
 					<!-- Groom Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
 					<span class="block overflow-hidden py-1">
 						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(3.15rem,14.8vw,4.1rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="block text-[clamp(2.55rem,11.6vw,3.75rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								{COUPLE.groom.nickname}
 							</span>
 							<span class="mt-1.5 block text-[clamp(1.8rem,7.4vw,2.35rem)] leading-[1.06] font-semibold tracking-[0.07em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
@@ -230,7 +230,7 @@
 					<!-- Bride Full Name: Two-Tier Monumental Lockup on Mobile -> 12-Column Full Line on Desktop -->
 					<span class="block overflow-hidden py-1 text-right sm:text-left lg:text-right">
 						<span data-hero-mask-inner class="block">
-							<span class="block text-[clamp(3.15rem,14.8vw,4.1rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
+							<span class="block text-[clamp(2.55rem,11.6vw,3.75rem)] leading-[0.94] tracking-[0.06em] sm:inline sm:text-[4.35rem] sm:leading-[1.03] sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
 								{COUPLE.bride.nickname}
 							</span>
 							<span class="mt-1.5 block text-[clamp(1.6rem,6.5vw,2.15rem)] leading-[1.08] font-semibold tracking-[0.05em] text-ink-primary/95 sm:mt-0 sm:ml-3.5 sm:inline sm:text-[4.35rem] sm:font-bold sm:tracking-wide md:text-[5.1rem] lg:text-[5.65rem] xl:text-[6.25rem]">
