@@ -228,18 +228,6 @@
 					<p class="mt-3 font-editorial text-lg text-ink-secondary italic">
 						Pukul {EVENT.displayTime}
 					</p>
-					<p class="font-editorial text-base text-ink-secondary/80 italic">
-						hingga selesai
-					</p>
-				</div>
-
-				<div class="sm:pt-16 sm:text-left">
-					<p class="font-display text-[10px] tracking-[0.4em] text-ink-brand uppercase sm:text-[11px]">
-						Bertempat di
-					</p>
-					<p class="mt-4 font-editorial text-xl leading-relaxed text-ink-primary sm:text-2xl">
-						{EVENT.venue.address}
-					</p>
 				</div>
 			</div>
 
