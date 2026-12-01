@@ -8,7 +8,7 @@ export const SITE = {
 export const COUPLE = {
   groom: {
     fullName: "Alkindi Abdillah Kahfi",
-    nickname: "Kindi",
+    nickname: "Alkindi",
     initial: "A",
     lineage: "Putra kedua dari Bapak Suparmin dan Ibu Rida Farida",
   },

@@ -303,7 +303,7 @@
 
 				<div class="my-6">
 					<p class="font-mono-tabular text-xs font-semibold tracking-[0.2em] text-ink-sage uppercase sm:text-[13px]">
-						{COUPLE.groom.nickname}
+						Kindi
 					</p>
 					<h3 class="mt-1.5 font-display-title text-[1.8rem] leading-snug font-semibold text-ink-primary sm:text-3xl">
 						{COUPLE.groom.fullName}
