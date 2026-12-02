@@ -1,12 +1,13 @@
 <script lang="ts">
 	/**
-	 * #hero — Centered Editorial Invitation Poster
+	 * #hero: Centered Editorial Invitation Poster
 	 * Pure CSS choreography (split-mask names, drawn hairlines, soft rises),
-	 * subtle scroll-driven parallax on desktop. Mirrors the CurtainGate language.
+	 * floral ornaments drawn in on reveal, subtle scroll parallax on desktop.
 	 */
 	import { COUPLE, EVENT } from '#lib/constants.ts';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
+	import FloralOrnament from '#lib/components/icons/FloralOrnament.svelte';
 	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
 	interface Props {
@@ -84,19 +85,39 @@
 		<BotanicalArt variant="rose-boutonniere" size={132} />
 	</div>
 
+	<!-- Floral corner sprays: complete the four corners -->
+	<div
+		aria-hidden="true"
+		data-hero-reveal
+		style="--reveal-delay: 620ms; --orn-delay: 1000ms;"
+		class="pointer-events-none absolute top-6 right-6 -scale-x-100 text-accent-cinnamon/45 sm:top-10 sm:right-10"
+	>
+		<FloralOrnament variant="corner" size={112} class="sm:size-32" />
+	</div>
+	<div
+		aria-hidden="true"
+		data-hero-reveal
+		style="--reveal-delay: 680ms; --orn-delay: 1100ms;"
+		class="pointer-events-none absolute bottom-6 left-6 -scale-y-100 text-accent-cinnamon/45 sm:bottom-10 sm:left-10"
+	>
+		<FloralOrnament variant="corner" size={112} class="sm:size-32" />
+	</div>
+
 	<div class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center">
 		<!-- Blessing -->
 		<p
 			data-hero-reveal
 			style="--reveal-delay: 120ms;"
-			class="max-w-md font-editorial text-xl leading-snug font-medium text-ink-secondary italic sm:text-2xl"
+			class="max-w-md font-editorial text-[1.375rem] leading-snug font-semibold text-ink-secondary italic sm:text-2xl"
 		>
 			Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta&apos;ala
 		</p>
 
 		<!-- Eyebrow -->
 		<div data-hero-reveal style="--reveal-delay: 200ms;" class="mt-8 sm:mt-10">
-			<p class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]">
+			<p
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
+			>
 				Pernikahan
 			</p>
 		</div>
@@ -154,18 +175,28 @@
 		<div
 			data-hero-reveal
 			style="--reveal-delay: 640ms;"
-			class="mt-5 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
+			class="mt-5 flex flex-col items-center gap-1.5 font-display text-sm font-semibold tracking-[0.1em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.18em]"
 		>
 			<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
 			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
 			<span class="sm:whitespace-nowrap">{COUPLE.bride.fullName}</span>
 		</div>
 
+		<!-- Floral divider -->
+		<div
+			aria-hidden="true"
+			data-hero-reveal
+			style="--reveal-delay: 700ms; --orn-delay: 900ms;"
+			class="mt-8 text-accent-cinnamon/80 sm:mt-10"
+		>
+			<FloralOrnament variant="divider" size={240} class="sm:w-72 sm:h-12" />
+		</div>
+
 		<!-- Event details: one open row, no boxes -->
 		<div
 			data-hero-reveal
 			style="--reveal-delay: 760ms;"
-			class="mt-12 w-full max-w-3xl sm:mt-14"
+			class="mt-8 w-full max-w-3xl sm:mt-10"
 		>
 			<span
 				data-hero-line
@@ -178,18 +209,22 @@
 				class="grid grid-cols-1 divide-y divide-ink-brand/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
 			>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
+					<dt
+						class="font-display text-[0.8125rem] font-semibold tracking-[0.16em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.24em]"
+					>
 						Tanggal
 					</dt>
 					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						{EVENT.displayDate.split(', ')[1]}
 					</dd>
-					<dd class="mt-2 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
+					<dd class="mt-2 font-sans text-base font-medium text-ink-secondary sm:text-lg">
 						{EVENT.displayDate.split(', ')[0]}
 					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
+					<dt
+						class="font-display text-[0.8125rem] font-semibold tracking-[0.16em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.24em]"
+					>
 						Waktu
 					</dt>
 					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
@@ -197,13 +232,15 @@
 					</dd>
 				</div>
 				<div class="px-4 py-6 sm:py-7">
-					<dt class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.3em]">
+					<dt
+						class="font-display text-[0.8125rem] font-semibold tracking-[0.16em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.24em]"
+					>
 						Lokasi
 					</dt>
 					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						Erlangga 2
 					</dd>
-					<dd class="mt-2 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
+					<dd class="mt-2 font-sans text-base font-medium text-ink-secondary sm:text-lg">
 						Denpasar Barat 80113
 					</dd>
 				</div>
@@ -220,7 +257,7 @@
 
 		<!-- Guest: plain letter-style text -->
 		<div data-hero-reveal style="--reveal-delay: 900ms;" class="mt-12 sm:mt-14">
-			<p class="font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
+			<p class="font-sans text-base font-medium text-ink-secondary sm:text-lg">
 				Kepada Yth. Bapak / Ibu / Saudara/i
 			</p>
 			<p
@@ -229,46 +266,46 @@
 			>
 				{displayGuest}
 			</p>
-			<p class="mt-1 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base">
-				Di Tempat
-			</p>
+			<p class="mt-1 font-sans text-base font-medium text-ink-secondary sm:text-lg">Di Tempat</p>
 		</div>
 
 		<!-- Honor line -->
 		<p
 			data-hero-reveal
 			style="--reveal-delay: 1000ms;"
-			class="mt-8 max-w-lg font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base"
+			class="mt-8 max-w-lg font-sans text-[1.0625rem] leading-relaxed text-ink-secondary sm:text-lg"
 		>
 			Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir
 			memberikan doa restu.
 		</p>
 
 		<!-- CTA -->
-		<div data-hero-reveal style="--reveal-delay: 1100ms;" class="mt-9">
-		<a
-			href="#couple"
-			class="hero-cta group relative inline-flex min-h-14 items-center gap-4 rounded-full bg-ink-brand py-2 pr-2 pl-8 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 active:bg-ink-primary focus-visible:bg-ink-primary hover:bg-ink-primary"
-		>
-			<!-- Cincin luar -->
-			<span
-				aria-hidden="true"
-				class="hero-cta-ring pointer-events-none absolute -inset-1.5 rounded-full border border-ink-brand/35"
-			></span>
-
-			<span>Telusuri Acara</span>
-
-			<!-- Segel panah -->
-			<span class="relative grid size-10 place-items-center overflow-hidden rounded-full bg-surface text-ink-brand">
+		<div data-hero-reveal style="--reveal-delay: 1100ms;" class="mt-10">
+			<a
+				href="#couple"
+				class="hero-cta group relative inline-flex min-h-14 items-center gap-4 rounded-full bg-ink-brand py-2 pr-2 pl-8 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 hover:bg-ink-primary focus-visible:bg-ink-primary active:bg-ink-primary"
+			>
+				<!-- Outer ring -->
 				<span
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-[3px] rounded-full border border-ink-brand/30"
+					class="hero-cta-ring pointer-events-none absolute -inset-1.5 rounded-full border border-ink-brand/35"
 				></span>
-				<span class="hero-cta-arrow relative inline-flex">
-					<Icon name="arrow-down" size={18} />
+
+				<span>Telusuri Acara</span>
+
+				<!-- Seal arrow -->
+				<span
+					class="relative grid size-10 place-items-center overflow-hidden rounded-full bg-surface text-ink-brand"
+				>
+					<span
+						aria-hidden="true"
+						class="pointer-events-none absolute inset-[3px] rounded-full border border-ink-brand/30"
+					></span>
+					<span class="hero-cta-arrow relative inline-flex">
+						<Icon name="arrow-down" size={18} />
+					</span>
 				</span>
-			</span>
-		</a>
+			</a>
 		</div>
 	</div>
 </section>
@@ -316,6 +353,16 @@
 		transform: translate3d(0, 0, 0);
 	}
 
+	/* ---------- Floral ornaments: stems draw in ---------- */
+	.hero-section :global([data-orn-path]) {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		transition: stroke-dashoffset 1.8s var(--ease-out) var(--orn-delay, 900ms);
+	}
+	.hero-section[data-revealed='true'] :global([data-orn-path]) {
+		stroke-dashoffset: 0;
+	}
+
 	/* ---------- CTA ---------- */
 	.hero-cta-ring {
 		transition:
@@ -327,25 +374,30 @@
 		inset: -0.5rem;
 		border-color: color-mix(in srgb, var(--ink-brand) 55%, transparent);
 	}
-
 	.hero-cta:focus-visible {
 		outline: 1px solid var(--ink-brand);
 		outline-offset: 10px;
 	}
 
-	/* Panah: keluar bawah, masuk dari atas */
+	/* Arrow: exits below, re-enters from above */
 	@keyframes cta-arrow-loop {
-		0%   { transform: translateY(0); }
-		45%  { transform: translateY(150%); }
-		46%  { transform: translateY(-150%); }
-		100% { transform: translateY(0); }
+		0% {
+			transform: translateY(0);
+		}
+		45% {
+			transform: translateY(150%);
+		}
+		46% {
+			transform: translateY(-150%);
+		}
+		100% {
+			transform: translateY(0);
+		}
 	}
-
 	.hero-cta:active .hero-cta-arrow,
 	.hero-cta:focus-visible .hero-cta-arrow {
 		animation: cta-arrow-loop 0.7s var(--ease-out) 1;
 	}
-
 	@media (hover: hover) and (pointer: fine) {
 		.hero-section .hero-cta:hover .hero-cta-ring {
 			inset: -0.5rem;
@@ -355,6 +407,7 @@
 			animation: cta-arrow-loop 0.7s var(--ease-out) 1;
 		}
 	}
+
 	/* ---------- Scroll-driven parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -389,6 +442,10 @@
 			translate: none !important;
 			transition: none !important;
 			animation: none !important;
+		}
+		.hero-section :global([data-orn-path]) {
+			stroke-dashoffset: 0 !important;
+			transition: none !important;
 		}
 	}
 </style>
