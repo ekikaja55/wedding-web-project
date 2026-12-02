@@ -150,7 +150,7 @@
 			<div class="relative flex w-full max-w-2xl flex-col items-center">
 				<!-- Eyebrow -->
 				<p
-					class="gate-rise font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
+					class="gate-rise font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 					style="--d: 200ms;"
 				>
 					Pernikahan
@@ -191,7 +191,7 @@
 
 				<!-- Full names, quiet -->
 				<div
-					class="gate-rise mt-5 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
+					class="gate-rise mt-5 flex flex-col items-center gap-1.5 font-display text-sm font-semibold tracking-[0.1em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.18em]"
 					style="--d: 680ms;"
 				>
 					<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
@@ -203,7 +203,7 @@
 				<div class="gate-rise mt-9 sm:mt-11" style="--d: 800ms;">
 					<p
 						data-testid="curtain-salutation"
-						class="font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base"
+						class="font-sans text-base font-medium text-ink-secondary sm:text-lg"
 					>
 						Kepada Yth. Bapak / Ibu / Saudara/i
 					</p>
@@ -215,54 +215,61 @@
 					</p>
 				</div>
 
-				<!-- Seal: preloader ring, then the open button -->
+				<!-- Seal: preloader ring, then the open button (seal + label = one tap target) -->
 				<div class="gate-rise mt-9 flex flex-col items-center sm:mt-11" style="--d: 940ms;">
 					{#if !isReady}
 						<div
 							data-testid="curtain-preloader"
 							role="status"
 							aria-live="polite"
-							class="seal seal-idle"
+							class="flex flex-col items-center"
 						>
-							<svg viewBox="0 0 100 100" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-								<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
-								<circle
-									cx="50"
-									cy="50"
-									r="44"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="1.25"
-									stroke-linecap="round"
-									stroke-dasharray={RING_C}
-									stroke-dashoffset={ringOffset}
-									class="transition-[stroke-dashoffset] duration-100 ease-linear"
-								/>
-							</svg>
-							<span class="seal-mono" aria-hidden="true">{initialGroom}<i>&amp;</i>{initialBride}</span>
-							<span class="sr-only">Menyiapkan undangan</span>
+							<div class="seal seal-idle">
+								<svg viewBox="0 0 100 100" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+									<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+									<circle
+										cx="50"
+										cy="50"
+										r="44"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="1.25"
+										stroke-linecap="round"
+										stroke-dasharray={RING_C}
+										stroke-dashoffset={ringOffset}
+										class="transition-[stroke-dashoffset] duration-100 ease-linear"
+									/>
+								</svg>
+								<span class="seal-mono" aria-hidden="true">{initialGroom}<i>&amp;</i>{initialBride}</span>
+							</div>
+							<p class="mt-4 font-sans text-base font-medium text-ink-secondary sm:text-lg">
+								Menyiapkan undangan…
+							</p>
 						</div>
-						<p class="mt-4 font-sans text-sm font-medium text-ink-secondary">Menyiapkan undangan…</p>
 					{:else}
 						<button
 							type="button"
 							onclick={handleOpenCurtain}
 							disabled={isLifting}
 							data-testid="open-invitation-btn"
-							aria-label="Buka undangan"
-							class="seal seal-ready group"
+							class="gate-open group flex flex-col items-center"
 						>
-							<svg viewBox="0 0 100 100" class="absolute inset-0 size-full" aria-hidden="true">
-								<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" />
-							</svg>
-							<span class="seal-mono" aria-hidden="true">{initialGroom}<i>&amp;</i>{initialBride}</span>
+							<span class="seal seal-ready" aria-hidden="true">
+								<svg viewBox="0 0 100 100" class="absolute inset-0 size-full">
+									<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" />
+								</svg>
+								<span class="seal-mono">{initialGroom}<i>&amp;</i>{initialBride}</span>
+							</span>
+
+							<span
+								class="mt-4 inline-flex min-h-11 items-center gap-2 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand sm:text-lg"
+							>
+								<Icon name="envelope-open" size={18} />
+								<span class="border-b border-ink-brand/60 pb-0.5">
+									{isLifting ? 'Membuka…' : 'Buka Undangan'}
+								</span>
+							</span>
 						</button>
-						<span
-							class="gate-cta-label mt-4 inline-flex items-center gap-2 font-display text-xs font-semibold tracking-[0.22em] text-ink-brand uppercase sm:text-[0.8125rem] sm:tracking-[0.28em]"
-						>
-							<Icon name="envelope-open" size={16} />
-							{isLifting ? 'Membuka' : 'Buka Undangan'}
-						</span>
 					{/if}
 				</div>
 			</div>
@@ -333,8 +340,8 @@
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: 5.25rem;
-		height: 5.25rem;
+		width: 5.5rem;
+		height: 5.5rem;
 		border-radius: 9999px;
 		color: var(--ink-brand);
 	}
@@ -347,23 +354,12 @@
 		transition:
 			transform 0.5s var(--ease-out),
 			box-shadow 0.5s var(--ease-out);
-		cursor: pointer;
-	}
-	.seal-ready:active {
-		transform: scale(0.97);
-	}
-	.seal-ready:focus-visible {
-		outline: 1px solid var(--ink-brand);
-		outline-offset: 5px;
-	}
-	.seal-ready:disabled {
-		opacity: 0.85;
 	}
 	.seal-mono {
 		position: relative;
 		font-family: var(--font-editorial);
 		font-style: italic;
-		font-size: 1.5rem;
+		font-size: 1.625rem;
 		line-height: 1;
 		letter-spacing: 0.02em;
 	}
@@ -371,6 +367,22 @@
 		font-size: 0.8em;
 		margin: 0 0.08em;
 		opacity: 0.75;
+	}
+
+	/* ---------- Open button (seal + label) ---------- */
+	.gate-open {
+		cursor: pointer;
+	}
+	.gate-open:active .seal-ready {
+		transform: scale(0.97);
+	}
+	.gate-open:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 8px;
+	}
+	.gate-open:disabled {
+		opacity: 0.85;
+		cursor: default;
 	}
 
 	/* ---------- Entrance ---------- */
@@ -387,8 +399,7 @@
 		transform-origin: center;
 		animation: gate-line 1.1s var(--ease-out) 640ms both;
 	}
-	.gate-root .seal-ready,
-	.gate-root .gate-cta-label {
+	.gate-root .gate-open {
 		animation: gate-fade 0.7s var(--ease-out) both;
 	}
 
@@ -430,7 +441,7 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.gate-root .seal-ready:hover {
+		.gate-root .gate-open:hover:not(:disabled) .seal-ready {
 			transform: scale(1.04);
 			box-shadow:
 				0 14px 30px -10px rgba(110, 47, 32, 0.7),

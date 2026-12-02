@@ -240,9 +240,6 @@
 					<dd class="mt-3 font-editorial text-3xl leading-none font-semibold text-ink-primary">
 						Erlangga 2
 					</dd>
-					<dd class="mt-2 font-sans text-base font-medium text-ink-secondary sm:text-lg">
-						Denpasar Barat 80113
-					</dd>
 				</div>
 			</dl>
 

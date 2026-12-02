@@ -242,14 +242,14 @@
 			<p class="mt-6 max-w-md font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
 				Bagikan kebahagiaan dan doa terbaik Anda untuk kami.
 			</p>
-
 			<button
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="wishes-cta mt-10 inline-flex min-h-14 items-center justify-center rounded-full bg-ink-brand px-8 py-3 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 hover:bg-ink-primary focus-visible:bg-ink-primary active:bg-ink-primary"
+				class="wishes-cta group relative mt-10 inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand bg-surface px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 after:pointer-events-none after:absolute after:-inset-1.5 after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
 			>
-				<span>Konfirmasi Kehadiran &amp; Ucapan</span>
+				<Icon name="envelope-open" size={18} />
+				<span>Konfirmasi &amp; Kehadiran</span>
 			</button>
 		</div>
 
@@ -432,7 +432,7 @@
 	.wishes-cta:focus-visible,
 	.wishes-link:focus-visible {
 		outline: 1px solid var(--ink-brand);
-		outline-offset: 4px;
+		outline-offset: 10px;
 	}
 
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
