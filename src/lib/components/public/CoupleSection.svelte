@@ -67,7 +67,7 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
 				Mempelai
 			</p>
@@ -113,7 +113,7 @@
 			<blockquote
 				data-rv
 				style="--d: 620ms;"
-				class="mt-8 font-editorial text-xl leading-relaxed font-medium text-ink-primary italic sm:text-2xl"
+				class="mt-8 font-editorial text-[1.375rem] leading-relaxed font-semibold text-ink-primary italic sm:text-2xl"
 			>
 				&ldquo;{QURAN_VERSE.translation}&rdquo;
 			</blockquote>
@@ -121,7 +121,7 @@
 			<figcaption
 				data-rv
 				style="--d: 720ms;"
-				class="mt-6 font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]"
+				class="mt-6 font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
 			>
 				{QURAN_VERSE.reference}
 			</figcaption>
@@ -141,7 +141,9 @@
 				</span>
 
 				<div class="relative">
-					<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
+					<p
+						class="font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
+					>
 						Mempelai Pria
 					</p>
 					<h3
@@ -153,7 +155,7 @@
 						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-0 lg:ml-auto"
 						aria-hidden="true"
 					></span>
-					<p class="mt-6 font-sans text-[0.9375rem] leading-relaxed text-ink-primary sm:text-base">
+					<p class="mt-6 font-sans text-base leading-relaxed text-ink-primary sm:text-lg">
 						{COUPLE.groom.lineage}
 					</p>
 				</div>
@@ -185,7 +187,9 @@
 				</span>
 
 				<div class="relative">
-					<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
+					<p
+						class="font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
+					>
 						Mempelai Wanita
 					</p>
 					<h3
@@ -197,7 +201,7 @@
 						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-auto lg:ml-0"
 						aria-hidden="true"
 					></span>
-					<p class="mt-6 font-sans text-[0.9375rem] leading-relaxed text-ink-primary sm:text-base">
+					<p class="mt-6 font-sans text-base leading-relaxed text-ink-primary sm:text-lg">
 						{COUPLE.bride.lineage}
 					</p>
 				</div>

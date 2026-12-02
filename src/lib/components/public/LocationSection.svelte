@@ -70,7 +70,7 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
 				Lokasi
 			</p>
@@ -92,12 +92,12 @@
 			></span>
 		</header>
 
-		<!-- Address, letter-style -->
+		<!-- Venue + address, letter-style (address shown once) -->
 		<div class="mx-auto mt-16 flex max-w-2xl flex-col items-center text-center sm:mt-20">
 			<p
 				data-rv
 				style="--d: 440ms;"
-				class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]"
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
 				Denpasar Barat, Bali
 			</p>
@@ -105,15 +105,23 @@
 			<p
 				data-rv
 				style="--d: 540ms;"
-				class="mt-6 font-editorial text-2xl leading-relaxed font-medium text-ink-primary sm:text-3xl"
+				class="mt-6 font-editorial text-4xl leading-tight font-semibold text-ink-primary sm:text-5xl"
+			>
+				Erlangga 2
+			</p>
+
+			<p
+				data-rv
+				style="--d: 600ms;"
+				class="mt-4 max-w-md font-sans text-base leading-relaxed font-medium text-ink-secondary sm:text-lg"
 			>
 				{EVENT.venue.address}
 			</p>
 
 			<p
 				data-rv
-				style="--d: 640ms;"
-				class="mt-4 font-sans text-base font-medium text-ink-secondary"
+				style="--d: 660ms;"
+				class="mt-3 font-sans text-base font-medium text-ink-secondary sm:text-lg"
 			>
 				Pukul {EVENT.displayTime}
 			</p>
@@ -125,9 +133,9 @@
 					target="_blank"
 					rel="external noopener noreferrer"
 					data-testid="open-maps-btn"
-					class="location-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
+					class="location-cta group inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-ink-brand bg-surface/90 px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
 				>
-					<Icon name="map-location" size={16} />
+					<Icon name="map-location" size={18} />
 					<span>Buka di Google Maps</span>
 				</a>
 			</div>
@@ -145,16 +153,13 @@
 						src={embedMapsUrl}
 						width="800"
 						height="450"
-						title="Peta lokasi pernikahan di Jl. Nusa Kambangan No.162, Denpasar, Bali"
+						title="Peta lokasi pernikahan di Erlangga 2, Jl. Nusa Kambangan No.162, Denpasar, Bali"
 						loading="lazy"
 						referrerpolicy="no-referrer-when-downgrade"
 						class="location-map h-full w-full border-0"
 					></iframe>
 				</div>
 			</div>
-			<p class="mt-5 text-center font-sans text-sm font-medium text-ink-secondary sm:text-[0.9375rem]">
-				Jl. Nusa Kambangan No. 162, Dauh Puri Kauh, Denpasar 80113
-			</p>
 		</div>
 	</div>
 

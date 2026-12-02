@@ -96,7 +96,7 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
 				Tanda Kasih
 			</p>
@@ -127,7 +127,7 @@
 			<blockquote
 				data-rv
 				style="--d: 520ms;"
-				class="mt-8 max-w-xl font-editorial text-2xl leading-relaxed font-medium text-ink-primary italic sm:text-3xl"
+				class="mt-8 max-w-xl font-editorial text-[1.5rem] leading-relaxed font-semibold text-ink-primary italic sm:text-3xl"
 			>
 				&ldquo;Kehadiran dan doa restu Anda merupakan karunia terindah bagi pernikahan kami.&rdquo;
 			</blockquote>
@@ -135,7 +135,7 @@
 			<p
 				data-rv
 				style="--d: 640ms;"
-				class="mt-6 max-w-lg font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base"
+				class="mt-6 max-w-lg font-sans text-base leading-relaxed text-ink-secondary sm:text-lg"
 			>
 				{GIFT.intro}
 			</p>
@@ -147,11 +147,11 @@
 					aria-expanded={isExpanded}
 					aria-controls="gift-passbook-panel"
 					data-testid="toggle-gift-btn"
-					class="gift-cta inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
+					class="gift-cta inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-ink-brand bg-surface/90 px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
 				>
-					<Icon name="bank" size={16} />
+					<Icon name="bank" size={18} />
 					<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
-					<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={16} />
+					<Icon name={isExpanded ? 'arrow-up' : 'arrow-down'} size={18} />
 				</button>
 			</div>
 		</div>
@@ -167,7 +167,9 @@
 					<span class="block h-px w-full bg-ink-brand/30" aria-hidden="true"></span>
 
 					<div class="w-full py-12 sm:py-14">
-						<p class="font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
+						<p
+							class="font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
+						>
 							Bank {GIFT.bank}
 						</p>
 
@@ -186,15 +188,17 @@
 							type="button"
 							onclick={copyAccountNumber}
 							data-testid="copy-account-btn"
-							class="gift-cta mt-9 inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
+							class="gift-cta mt-9 inline-flex min-h-14 min-w-44 items-center justify-center gap-3 rounded-full bg-ink-brand px-8 py-3 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 hover:bg-ink-primary focus-visible:bg-ink-primary active:bg-ink-primary"
 						>
-							{#if isCopied}
-								<Icon name="check" size={16} />
-								<span>Tersalin</span>
-							{:else}
-								<Icon name="copy" size={16} />
-								<span>Salin Nomor</span>
-							{/if}
+							<span class="inline-flex items-center gap-3" aria-live="polite">
+								{#if isCopied}
+									<Icon name="check" size={18} />
+									<span>Tersalin</span>
+								{:else}
+									<Icon name="copy" size={18} />
+									<span>Salin Nomor</span>
+								{/if}
+							</span>
 						</button>
 					</div>
 

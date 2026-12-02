@@ -172,7 +172,7 @@
 			<p
 				data-rv
 				style="--d: 0ms;"
-				class="font-display text-xs font-semibold tracking-[0.26em] text-ink-brand uppercase sm:tracking-[0.36em]"
+				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
 				Doa &amp; Restu
 			</p>
@@ -213,7 +213,7 @@
 			<p
 				data-rv
 				style="--d: 600ms;"
-				class="mt-6 font-editorial text-xl font-medium text-ink-brand italic sm:text-2xl"
+				class="mt-6 font-editorial text-[1.375rem] leading-snug font-semibold text-ink-brand italic sm:text-2xl"
 			>
 				&ldquo;{NUPTIAL_PRAYER.transliteration}&rdquo;
 			</p>
@@ -221,7 +221,7 @@
 			<blockquote
 				data-rv
 				style="--d: 700ms;"
-				class="mt-6 font-editorial text-xl leading-relaxed font-medium text-ink-primary sm:text-2xl"
+				class="mt-6 font-editorial text-[1.375rem] leading-relaxed font-semibold text-ink-primary sm:text-2xl"
 			>
 				{NUPTIAL_PRAYER.translation}
 			</blockquote>
@@ -234,7 +234,9 @@
 			>
 				{totalCount}
 			</span>
-			<p class="mt-3 font-display text-xs font-semibold tracking-[0.24em] text-ink-brand uppercase sm:tracking-[0.32em]">
+			<p
+				class="mt-3 font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
+			>
 				Ucapan Tersimpan
 			</p>
 			<p class="mt-6 max-w-md font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
@@ -245,7 +247,7 @@
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="wishes-cta mt-10 inline-flex min-h-12 items-center justify-center border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
+				class="wishes-cta mt-10 inline-flex min-h-14 items-center justify-center rounded-full bg-ink-brand px-8 py-3 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 hover:bg-ink-primary focus-visible:bg-ink-primary active:bg-ink-primary"
 			>
 				<span>Konfirmasi Kehadiran &amp; Ucapan</span>
 			</button>
@@ -257,17 +259,17 @@
 
 			{#if loadError && comments.length === 0}
 				<div role="alert" class="flex flex-col items-center py-16 text-center">
-					<p class="font-editorial text-2xl font-medium text-status-error italic">
+					<p class="font-editorial text-2xl font-semibold text-status-error italic sm:text-3xl">
 						Gagal memuat daftar ucapan
 					</p>
-					<p class="mt-3 max-w-md font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base">
+					<p class="mt-3 max-w-md font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
 						Terjadi kendala saat mengambil data. Silakan coba beberapa saat lagi.
 					</p>
 					<button
 						type="button"
 						onclick={loadMoreComments}
 						disabled={isLoadingMore}
-						class="wishes-link mt-6 min-h-11 font-sans text-[0.9375rem] font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-base"
+						class="wishes-link mt-6 min-h-12 font-sans text-base font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-lg"
 					>
 						<span class="border-b border-ink-brand/60 pb-0.5">
 							{isLoadingMore ? 'Memuat…' : 'Coba lagi'}
@@ -282,7 +284,7 @@
 					<p class="font-editorial text-3xl font-normal text-ink-primary italic sm:text-4xl">
 						Belum ada ucapan
 					</p>
-					<p class="mt-4 max-w-md font-sans text-[0.9375rem] leading-relaxed text-ink-secondary sm:text-base">
+					<p class="mt-4 max-w-md font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
 						Jadilah tamu pertama yang menuliskan doa dan ucapan selamat untuk kami.
 					</p>
 				</div>
@@ -300,16 +302,18 @@
 							style="--i: {i % 12};"
 						>
 							<p
-								class="font-sans text-[0.9375rem] leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary sm:text-base"
+								class="font-sans text-base leading-relaxed whitespace-pre-line wrap-break-word text-ink-primary sm:text-lg"
 							>
 								{item.message}
 							</p>
 
 							<div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-								<p class="font-display text-[0.8125rem] font-semibold tracking-[0.12em] wrap-break-word text-ink-brand uppercase">
+								<p
+									class="font-display text-sm font-semibold tracking-[0.1em] wrap-break-word text-ink-brand uppercase"
+								>
 									{item.senderName}
 								</p>
-								<p class="font-sans text-[0.8125rem] font-medium text-ink-secondary sm:text-sm">
+								<p class="font-sans text-sm font-medium text-ink-secondary sm:text-[0.9375rem]">
 									{attending ? 'Hadir' : 'Berhalangan hadir'}
 									<span class="mx-1.5 text-accent-cinnamon" aria-hidden="true">·</span>
 									<time datetime={item.createdAt}>{formatRelativeDate(item.createdAt)}</time>
@@ -326,14 +330,14 @@
 							onclick={loadMoreComments}
 							disabled={isLoadingMore}
 							data-testid="load-more-wishes-btn"
-							class="wishes-link group inline-flex min-h-11 items-center gap-2 font-sans text-[0.9375rem] font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-base"
+							class="wishes-link group inline-flex min-h-12 items-center gap-2 font-sans text-base font-medium text-ink-brand transition-colors hover:text-ink-primary disabled:opacity-60 sm:text-lg"
 						>
 							<span class="border-b border-ink-brand/60 pb-0.5 group-hover:border-ink-primary">
 								{isLoadingMore
 									? 'Memuat ucapan…'
 									: `Muat ucapan lainnya (${comments.length}/${totalCount})`}
 							</span>
-							<Icon name="arrow-down" size={16} />
+							<Icon name="arrow-down" size={18} />
 						</button>
 					</div>
 				{/if}

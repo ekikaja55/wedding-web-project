@@ -76,7 +76,7 @@
 		<div
 			data-rv
 			style="--d: 520ms;"
-			class="mt-8 flex flex-col items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-[0.12em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.2em]"
+			class="mt-8 flex flex-col items-center gap-1.5 font-display text-sm font-semibold tracking-[0.1em] text-ink-secondary uppercase sm:flex-row sm:gap-3 sm:tracking-[0.18em]"
 		>
 			<span class="sm:whitespace-nowrap">{COUPLE.groom.fullName}</span>
 			<span class="hidden text-accent-cinnamon sm:inline" aria-hidden="true">·</span>
@@ -86,7 +86,7 @@
 		<p
 			data-rv
 			style="--d: 620ms;"
-			class="mt-4 font-sans text-[0.9375rem] font-medium text-ink-secondary sm:text-base"
+			class="mt-4 font-sans text-base font-medium text-ink-secondary sm:text-lg"
 		>
 			{EVENT.displayDate}
 			<span class="mx-2 text-accent-cinnamon" aria-hidden="true">·</span>
@@ -96,7 +96,7 @@
 		<p
 			data-rv
 			style="--d: 720ms;"
-			class="mt-16 font-sans text-sm font-medium text-ink-secondary"
+			class="mt-16 font-sans text-base font-medium text-ink-secondary"
 		>
 			Dengan penuh cinta, kami sekeluarga.
 		</p>
@@ -126,6 +126,7 @@
 		transition: transform 1.2s var(--ease-out) var(--d, 0ms);
 	}
 	.footer-section[data-revealed='true'] [data-rv-line] {
+		opacity: 1;
 		transform: scaleX(1);
 	}
 
