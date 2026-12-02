@@ -147,7 +147,7 @@
 					aria-expanded={isExpanded}
 					aria-controls="gift-passbook-panel"
 					data-testid="toggle-gift-btn"
-					class="gift-cta group relative inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand bg-surface px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 after:pointer-events-none after:absolute after:-inset-1 after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
+					class="gift-cta group relative inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand bg-surface px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 after:pointer-events-none after:absolute  after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
 				>
 					<Icon name="bank" size={18} />
 					<span>{isExpanded ? 'Sembunyikan Rekening' : 'Lihat Rekening'}</span>
