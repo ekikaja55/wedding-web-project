@@ -246,7 +246,7 @@
 				type="button"
 				onclick={() => (isModalOpen = true)}
 				data-testid="open-wish-modal-btn"
-				class="wishes-cta group relative mt-10 inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand bg-surface px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 after:pointer-events-none after:absolute after:-inset-1 after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
+				class="wishes-cta group relative mt-10 inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand bg-surface px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 after:pointer-events-none after:absolute  after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
 			>
 				<Icon name="envelope-open" size={18} />
 				<span>Konfirmasi &amp; Kehadiran</span>

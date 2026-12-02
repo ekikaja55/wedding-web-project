@@ -188,7 +188,9 @@
 							type="button"
 							onclick={copyAccountNumber}
 							data-testid="copy-account-btn"
-							class="gift-cta mt-9 inline-flex min-h-14 min-w-44 items-center justify-center gap-3 rounded-full bg-ink-brand px-8 py-3 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 hover:bg-ink-primary focus-visible:bg-ink-primary active:bg-ink-primary"
+							class="gift-cta group relative mt-9 inline-flex min-h-14 min-w-44 items-center justify-center gap-3 rounded-full border-[1.5px] border-ink-brand px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] transition-colors duration-500 after:pointer-events-none after:absolute after:rounded-full after:border after:border-ink-brand/25 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface {isCopied
+								? 'bg-ink-brand text-surface'
+								: 'bg-surface text-ink-brand'}"
 						>
 							<span class="inline-flex items-center gap-3" aria-live="polite">
 								{#if isCopied}
