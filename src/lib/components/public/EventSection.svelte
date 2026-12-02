@@ -1,18 +1,38 @@
 <script lang="ts">
 	/**
-	 * #couple — Verse & Couple Lineage
-	 * Pure CSS choreography triggered once by IntersectionObserver.
-	 * Watermark numeral parallax is compositor-only (CSS scroll-driven, desktop).
+	 * #event — Countdown & Schedule
+	 * Pure CSS choreography (one-time IntersectionObserver reveal),
+	 * tabular-numeral countdown synced to server time, compositor-only watermark parallax.
 	 */
-	import { COUPLE, QURAN_VERSE } from '#lib/constants.ts';
+	import { EVENT, EVENT_STARTS_AT_MS, buildGoogleCalendarUrl } from '#lib/constants.ts';
+	import Icon from '#lib/components/icons/Icon.svelte';
 	import BotanicalArt from '#lib/components/icons/BotanicalArt.svelte';
 	import { observeSectionLit } from '#lib/stores/performance.svelte.ts';
 
+	interface Props {
+		serverNow: number;
+	}
+
+	let { serverNow }: Props = $props();
+
+	let currentNow = $state(0);
 	let sectionEl = $state<HTMLElement | null>(null);
 	let hasRevealed = $state(false);
 	let isLit = $state(false);
 
-	// 1. Reveal once when the section approaches the viewport
+	// Server-synced clock
+	$effect(() => {
+		const clockOffset = serverNow - Date.now();
+		currentNow = Date.now() + clockOffset;
+
+		const interval = setInterval(() => {
+			currentNow = Date.now() + clockOffset;
+		}, 1000);
+
+		return () => clearInterval(interval);
+	});
+
+	// Reveal once
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
 
@@ -35,30 +55,54 @@
 		return () => io.disconnect();
 	});
 
-	// 2. Numeral illumination when the ribbon reaches this section
+	// Numeral illumination
 	$effect(() => {
 		if (typeof window === 'undefined' || !sectionEl) return;
 		return observeSectionLit(sectionEl, (lit) => {
 			isLit = lit;
 		});
 	});
+
+	const effectiveNow = $derived(currentNow > 0 ? currentNow : serverNow);
+	const remainingMs = $derived(Math.max(0, EVENT_STARTS_AT_MS - effectiveNow));
+	const isReached = $derived(remainingMs <= 0);
+
+	const countdown = $derived.by(() => {
+		const totalSeconds = Math.floor(remainingMs / 1000);
+		const pad = (n: number) => String(n).padStart(2, '0');
+		return {
+			days: pad(Math.floor(totalSeconds / 86400)),
+			hours: pad(Math.floor((totalSeconds % 86400) / 3600)),
+			minutes: pad(Math.floor((totalSeconds % 3600) / 60)),
+			seconds: pad(totalSeconds % 60)
+		};
+	});
+
+	const units = $derived([
+		{ value: countdown.days, label: 'Hari' },
+		{ value: countdown.hours, label: 'Jam' },
+		{ value: countdown.minutes, label: 'Menit' },
+		{ value: countdown.seconds, label: 'Detik', tick: true }
+	]);
+
+	const googleCalendarUrl = buildGoogleCalendarUrl();
 </script>
 
 <section
 	bind:this={sectionEl}
-	id="couple"
-	aria-labelledby="couple-heading"
+	id="event"
+	aria-labelledby="event-heading"
 	data-revealed={hasRevealed ? 'true' : 'false'}
-	class="couple-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
+	class="event-section relative z-10 w-full overflow-clip px-6 py-24 sm:px-10 sm:py-32 lg:px-14"
 >
 	<!-- Watermark numeral, lit by the ribbon -->
 	<div
 		aria-hidden="true"
-		class="couple-watermark arch-watermark-numeral pointer-events-none absolute top-10 right-4 z-0 font-display text-[6rem] leading-none font-normal select-none sm:text-[12rem] lg:right-12 lg:text-[16rem] {isLit
+		class="event-watermark arch-watermark-numeral pointer-events-none absolute top-10 left-4 z-0 font-display text-[6rem] leading-none font-normal select-none sm:text-[12rem] lg:left-12 lg:text-[16rem] {isLit
 			? 'is-lit'
 			: ''}"
 	>
-		01
+		02
 	</div>
 
 	<div class="relative z-10 mx-auto max-w-5xl">
@@ -69,15 +113,15 @@
 				style="--d: 0ms;"
 				class="font-display text-[0.8125rem] font-semibold tracking-[0.2em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.32em]"
 			>
-				Mempelai
+				Hari Bahagia
 			</p>
 
 			<h2
-				id="couple-heading"
+				id="event-heading"
 				class="mt-6 font-editorial text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.02] font-normal text-ink-primary italic"
 			>
 				<span class="block overflow-hidden px-2 pb-2">
-					<span data-rv-mask style="--d: 120ms;" class="block">Dua insan, satu ikatan</span>
+					<span data-rv-mask style="--d: 120ms;" class="block">Menghitung hari</span>
 				</span>
 			</h2>
 
@@ -89,123 +133,133 @@
 			></span>
 		</header>
 
-		<!-- Verse: no card, just type -->
-		<figure class="mx-auto mt-16 flex max-w-3xl flex-col items-center text-center sm:mt-20">
+		<!-- Countdown: large numerals, no boxes -->
+		<div class="mt-16 sm:mt-20">
 			<div
-				data-rv
-				style="--d: 420ms;"
-				class="text-accent-cinnamon/60"
-				aria-hidden="true"
+				data-testid="countdown-timer"
+				role="timer"
+				aria-label="Hitung mundur menuju 13 Desember 2026 pukul 09:00 WITA"
+				class="mx-auto flex max-w-3xl items-start justify-center"
 			>
-				<BotanicalArt variant="floral-stem" size={64} />
+				{#each units as unit, i (unit.label)}
+					<div
+						data-rv
+						style="--d: {420 + i * 90}ms;"
+						class="flex min-w-0 flex-1 flex-col items-center"
+					>
+						<span
+							class="event-digit font-editorial text-[clamp(2.75rem,12vw,5.5rem)] leading-none font-normal text-ink-primary tabular-nums"
+						>
+							{#if unit.tick}
+								{#key unit.value}
+									<span class="event-tick inline-block">{unit.value}</span>
+								{/key}
+							{:else}
+								{unit.value}
+							{/if}
+						</span>
+						<span
+							class="mt-4 font-display text-[0.8125rem] font-semibold tracking-[0.14em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.2em]"
+						>
+							{unit.label}
+						</span>
+					</div>
+
+					{#if i < units.length - 1}
+						<span
+							aria-hidden="true"
+							data-rv
+							style="--d: {460 + i * 90}ms;"
+							class="font-editorial text-[clamp(1.75rem,7vw,3.5rem)] leading-none font-light text-accent-cinnamon/60 italic"
+						>
+							:
+						</span>
+					{/if}
+				{/each}
 			</div>
 
 			<p
 				data-rv
-				style="--d: 500ms;"
-				lang="ar"
-				dir="rtl"
-				class="font-arabic-sacred mt-8 text-[1.75rem] leading-[2.1] text-ink-primary sm:text-3xl lg:text-4xl"
+				style="--d: 820ms;"
+				class="mt-10 text-center font-sans text-base font-medium text-ink-secondary sm:text-lg"
 			>
-				{QURAN_VERSE.arabic}
+				{#if isReached}
+					Acara telah berlangsung
+				{:else}
+					Menuju akad &amp; resepsi, waktu setempat ({EVENT.timeZoneLabel})
+				{/if}
 			</p>
+		</div>
 
-			<blockquote
-				data-rv
-				style="--d: 620ms;"
-				class="mt-8 font-editorial text-[1.375rem] leading-relaxed font-semibold text-ink-primary italic sm:text-2xl"
-			>
-				&ldquo;{QURAN_VERSE.translation}&rdquo;
-			</blockquote>
+		<!-- Schedule: open, two-column, hairline framed -->
+		<div data-rv style="--d: 0ms;" class="mx-auto mt-24 max-w-3xl sm:mt-32">
+			<span
+				data-rv-line
+				style="--d: 0ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
 
-			<figcaption
-				data-rv
-				style="--d: 720ms;"
-				class="mt-6 font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
-			>
-				{QURAN_VERSE.reference}
-			</figcaption>
-		</figure>
-
-		<!-- Couple -->
-		<div
-			class="mt-24 grid grid-cols-1 items-start gap-y-10 sm:mt-32 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-12"
-		>
-			<!-- Groom -->
-			<article data-rv style="--d: 0ms;" class="couple-person relative text-center lg:text-right">
-				<span
+			<div class="relative grid grid-cols-1 gap-y-10 py-12 text-center sm:grid-cols-2 sm:gap-x-12 sm:py-16">
+				<!-- Botanical, very quiet -->
+				<div
 					aria-hidden="true"
-					class="couple-ghost pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 font-editorial text-[9rem] leading-none text-ink-brand/[0.06] italic select-none sm:text-[12rem] lg:right-0 lg:left-auto lg:translate-x-0"
+					class="pointer-events-none absolute top-4 left-1/2 hidden -translate-x-1/2 text-accent-cinnamon/20 sm:block"
 				>
-					{COUPLE.groom.initial}
-				</span>
+					<BotanicalArt variant="rose-boutonniere" size={96} flip={true} />
+				</div>
 
-				<div class="relative">
+				<div class="sm:pt-16 sm:text-right">
 					<p
 						class="font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
 					>
-						Mempelai Pria
+						Hari &amp; Tanggal
 					</p>
-					<h3
-						class="mt-5 font-editorial text-4xl leading-[1.08] font-normal text-ink-primary italic sm:text-5xl"
-					>
-						{COUPLE.groom.fullName}
-					</h3>
-					<span
-						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-0 lg:ml-auto"
-						aria-hidden="true"
-					></span>
-					<p class="mt-6 font-sans text-base leading-relaxed text-ink-primary sm:text-lg">
-						{COUPLE.groom.lineage}
+					<p class="mt-4 font-editorial text-3xl leading-tight font-semibold text-ink-primary sm:text-4xl">
+						{EVENT.displayDate}
+					</p>
+					<p class="mt-3 font-sans text-base font-medium text-ink-secondary sm:text-lg">
+						Pukul {EVENT.displayTime}
 					</p>
 				</div>
-			</article>
-
-			<!-- Axis -->
-			<div
-				data-rv
-				style="--d: 160ms;"
-				class="flex flex-row items-center justify-center gap-5 lg:h-full lg:flex-col lg:gap-6 lg:pt-6"
-				aria-hidden="true"
-			>
-				<span class="h-px w-14 bg-ink-brand/25 lg:h-24 lg:w-px"></span>
-				<span class="font-editorial text-4xl text-ink-brand italic sm:text-5xl">&amp;</span>
-				<span class="h-px w-14 bg-ink-brand/25 lg:h-24 lg:w-px"></span>
 			</div>
 
-			<!-- Bride (sits lower on desktop) -->
-			<article
-				data-rv
-				style="--d: 240ms;"
-				class="couple-person relative text-center lg:mt-24 lg:text-left"
-			>
-				<span
-					aria-hidden="true"
-					class="couple-ghost pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 font-editorial text-[9rem] leading-none text-ink-brand/[0.06] italic select-none sm:text-[12rem] lg:right-auto lg:left-0 lg:translate-x-0"
-				>
-					{COUPLE.bride.initial}
-				</span>
+			<span
+				data-rv-line
+				style="--d: 120ms;"
+				class="mx-auto block h-px w-full bg-ink-brand/30"
+				aria-hidden="true"
+			></span>
+		</div>
 
-				<div class="relative">
-					<p
-						class="font-display text-[0.8125rem] font-semibold tracking-[0.18em] text-ink-brand uppercase sm:text-sm sm:tracking-[0.28em]"
-					>
-						Mempelai Wanita
-					</p>
-					<h3
-						class="mt-5 font-editorial text-4xl leading-[1.08] font-normal text-ink-primary italic sm:text-5xl"
-					>
-						{COUPLE.bride.fullName}
-					</h3>
-					<span
-						class="mx-auto mt-6 block h-px w-12 bg-accent-cinnamon/70 lg:mr-auto lg:ml-0"
-						aria-hidden="true"
-					></span>
-					<p class="mt-6 font-sans text-base leading-relaxed text-ink-primary sm:text-lg">
-						{COUPLE.bride.lineage}
-					</p>
-				</div>
-			</article>
+		<!-- Actions -->
+		<div
+			data-rv
+			style="--d: 0ms;"
+			class="mt-12 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10"
+		>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a
+				href={googleCalendarUrl}
+				target="_blank"
+				rel="external noopener noreferrer"
+				class="event-cta group inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-ink-brand bg-surface/90 px-7 py-3 font-sans text-base font-semibold tracking-[0.02em] text-ink-brand transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface active:bg-ink-brand active:text-surface"
+			>
+				<Icon name="calendar" size={18} />
+				<span>Simpan ke Kalender</span>
+			</a>
+
+			<a
+				href="#location"
+				class="event-link group inline-flex min-h-12 items-center gap-2 font-sans text-base font-medium text-ink-brand transition-colors hover:text-ink-primary sm:text-lg"
+			>
+				<span class="border-b border-ink-brand/60 pb-0.5 group-hover:border-ink-primary">
+					Lihat peta &amp; petunjuk arah
+				</span>
+				<span class="event-link-arrow inline-flex">
+					<Icon name="arrow-down" size={18} />
+				</span>
+			</a>
 		</div>
 	</div>
 
@@ -219,65 +273,95 @@
 </section>
 
 <style>
-	.couple-section {
+	.event-section {
 		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 		--ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
 	}
 
 	/* ---------- Initial states -> data-revealed ---------- */
-	.couple-section [data-rv] {
+	.event-section [data-rv] {
 		opacity: 0;
 		transform: translate3d(0, 18px, 0);
 		transition:
 			transform 1s var(--ease-out) var(--d, 0ms),
 			opacity 0.9s ease-out var(--d, 0ms);
 	}
-	.couple-section[data-revealed='true'] [data-rv] {
+	.event-section[data-revealed='true'] [data-rv] {
 		opacity: 1;
 		transform: translate3d(0, 0, 0);
 	}
 
-	.couple-section [data-rv-mask] {
+	.event-section [data-rv-mask] {
 		opacity: 0.001;
 		transform: translate3d(0, 108%, 0);
 		transition:
 			transform 1.2s var(--ease-editorial) var(--d, 0ms),
 			opacity 0.6s ease-out var(--d, 0ms);
 	}
-	.couple-section[data-revealed='true'] [data-rv-mask] {
+	.event-section[data-revealed='true'] [data-rv-mask] {
 		opacity: 1;
 		transform: translate3d(0, 0, 0);
 	}
 
-	.couple-section [data-rv-line] {
+	.event-section [data-rv-line] {
 		transform: scaleX(0);
 		transform-origin: center;
 		transition: transform 1.2s var(--ease-out) var(--d, 0ms);
 	}
-	.couple-section[data-revealed='true'] [data-rv-line] {
+	.event-section[data-revealed='true'] [data-rv-line] {
 		transform: scaleX(1);
+	}
+
+	/* ---------- Countdown ---------- */
+	.event-digit {
+		font-variant-numeric: tabular-nums lining-nums;
+	}
+
+	/* Seconds: a soft fade-rise each tick (CSS only, no JS tween) */
+	.event-section .event-tick {
+		animation: event-tick 0.45s var(--ease-out) both;
+	}
+	@keyframes event-tick {
+		from {
+			opacity: 0.35;
+			transform: translate3d(0, 6px, 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	/* ---------- Links ---------- */
+	.event-cta:focus-visible,
+	.event-link:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 4px;
+	}
+	.event-link-arrow {
+		transition: transform 0.4s var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.event-section .event-link:hover .event-link-arrow {
+			transform: translateY(3px);
+		}
 	}
 
 	/* ---------- Watermark parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-			.couple-section {
-				view-timeline-name: --couple-stage;
+			.event-section {
+				view-timeline-name: --event-stage;
 				view-timeline-axis: block;
 			}
-			.couple-section .couple-watermark {
-				animation: couple-watermark-scroll linear both;
-				animation-timeline: --couple-stage;
+			.event-section .event-watermark {
+				animation: event-watermark-scroll linear both;
+				animation-timeline: --event-stage;
 				animation-range: cover 0% cover 100%;
-			}
-			.couple-section .couple-ghost {
-				animation: couple-ghost-scroll linear both;
-				animation-timeline: --couple-stage;
-				animation-range: cover 20% cover 80%;
 			}
 		}
 	}
-	@keyframes couple-watermark-scroll {
+	@keyframes event-watermark-scroll {
 		from {
 			translate: 0 8%;
 		}
@@ -285,21 +369,14 @@
 			translate: 0 -22%;
 		}
 	}
-	@keyframes couple-ghost-scroll {
-		from {
-			translate: 0 14px;
-		}
-		to {
-			translate: 0 -14px;
-		}
-	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.couple-section [data-rv],
-		.couple-section [data-rv-mask],
-		.couple-section [data-rv-line],
-		.couple-section .couple-watermark,
-		.couple-section .couple-ghost {
+		.event-section [data-rv],
+		.event-section [data-rv-mask],
+		.event-section [data-rv-line],
+		.event-section .event-watermark,
+		.event-section .event-tick,
+		.event-section .event-link-arrow {
 			opacity: 1 !important;
 			transform: none !important;
 			translate: none !important;
