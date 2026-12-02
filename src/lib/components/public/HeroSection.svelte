@@ -246,15 +246,29 @@
 
 		<!-- CTA -->
 		<div data-hero-reveal style="--reveal-delay: 1100ms;" class="mt-9">
-			<a
-				href="#couple"
-				class="hero-cta group inline-flex min-h-12 items-center justify-center gap-3 border border-ink-brand bg-surface/90 px-8 py-3 font-display text-xs font-semibold tracking-[0.18em] text-ink-brand uppercase transition-colors duration-500 hover:bg-ink-brand hover:text-surface focus-visible:bg-ink-brand focus-visible:text-surface sm:text-[0.8125rem] sm:tracking-[0.24em]"
-			>
-				<span>Telusuri Acara</span>
-				<span class="hero-cta-arrow inline-flex">
-					<Icon name="arrow-down" size={16} />
+		<a
+			href="#couple"
+			class="hero-cta group relative inline-flex min-h-14 items-center gap-4 rounded-full bg-ink-brand py-2 pr-2 pl-8 font-sans text-base font-semibold tracking-[0.02em] text-surface transition-colors duration-500 active:bg-ink-primary focus-visible:bg-ink-primary hover:bg-ink-primary"
+		>
+			<!-- Cincin luar -->
+			<span
+				aria-hidden="true"
+				class="hero-cta-ring pointer-events-none absolute -inset-1.5 rounded-full border border-ink-brand/35"
+			></span>
+
+			<span>Telusuri Acara</span>
+
+			<!-- Segel panah -->
+			<span class="relative grid size-10 place-items-center overflow-hidden rounded-full bg-surface text-ink-brand">
+				<span
+					aria-hidden="true"
+					class="pointer-events-none absolute inset-[3px] rounded-full border border-ink-brand/30"
+				></span>
+				<span class="hero-cta-arrow relative inline-flex">
+					<Icon name="arrow-down" size={18} />
 				</span>
-			</a>
+			</span>
+		</a>
 		</div>
 	</div>
 </section>
@@ -303,19 +317,44 @@
 	}
 
 	/* ---------- CTA ---------- */
-	.hero-cta-arrow {
-		transition: transform 0.4s var(--ease-out);
+	.hero-cta-ring {
+		transition:
+			inset 0.6s var(--ease-out),
+			border-color 0.6s ease;
 	}
-	.hero-cta:focus-visible {
-		outline: 1px solid var(--ink-brand);
-		outline-offset: 4px;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.hero-section .hero-cta:hover .hero-cta-arrow {
-			transform: translateY(3px);
-		}
+	.hero-cta:active .hero-cta-ring,
+	.hero-cta:focus-visible .hero-cta-ring {
+		inset: -0.5rem;
+		border-color: color-mix(in srgb, var(--ink-brand) 55%, transparent);
 	}
 
+	.hero-cta:focus-visible {
+		outline: 1px solid var(--ink-brand);
+		outline-offset: 10px;
+	}
+
+	/* Panah: keluar bawah, masuk dari atas */
+	@keyframes cta-arrow-loop {
+		0%   { transform: translateY(0); }
+		45%  { transform: translateY(150%); }
+		46%  { transform: translateY(-150%); }
+		100% { transform: translateY(0); }
+	}
+
+	.hero-cta:active .hero-cta-arrow,
+	.hero-cta:focus-visible .hero-cta-arrow {
+		animation: cta-arrow-loop 0.7s var(--ease-out) 1;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.hero-section .hero-cta:hover .hero-cta-ring {
+			inset: -0.5rem;
+			border-color: color-mix(in srgb, var(--ink-brand) 55%, transparent);
+		}
+		.hero-section .hero-cta:hover .hero-cta-arrow {
+			animation: cta-arrow-loop 0.7s var(--ease-out) 1;
+		}
+	}
 	/* ---------- Scroll-driven parallax (desktop, compositor only) ---------- */
 	@supports (animation-timeline: view()) {
 		@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
