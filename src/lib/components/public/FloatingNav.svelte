@@ -61,7 +61,7 @@
 	class="fixed left-1/2 z-40 -translate-x-1/2 md:hidden"
 	style="bottom: max(0.75rem, env(safe-area-inset-bottom));"
 >
-	<ul class="flex items-center gap-1 rounded-full border border-ink-brand/55 bg-surface px-2.5 py-1.5 shadow-sm">
+	<ul class="flex max-w-[calc(100vw-0.75rem)] items-center gap-1 rounded-full border border-ink-brand/55 bg-surface px-2.5 py-1.5 shadow-sm">
 		{#each sections as item (item.id)}
 			{@const isActive = activeSection === item.id}
 			<li>
@@ -84,21 +84,20 @@
 				</a>
 			</li>
 		{/each}
-
-		{#if isAdmin}
-			<li class="ml-0.5 border-l border-ink-brand/30 pl-1">
-				<a
-					href={resolve('/admin/overview')}
-					aria-label="Dashboard Admin"
-					data-testid="nav-admin-link-mobile"
-					class="nav-link inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-brand transition-colors hover:bg-ink-brand hover:text-surface"
-				>
-					<Icon name="shield" size={22} />
-				</a>
-			</li>
-		{/if}
 	</ul>
 </nav>
+
+<!-- Mobile admin shortcut: separate from the dock, mirrors BackToTopFab -->
+{#if isAdmin}
+	<a
+		href={resolve('/admin/overview')}
+		aria-label="Dashboard Admin"
+		data-testid="nav-admin-link-mobile"
+		class="nav-link fixed bottom-20 left-4 z-40 inline-flex size-12 items-center justify-center rounded-full border border-ink-brand/55 bg-surface text-ink-brand shadow-sm transition-colors duration-500 hover:border-ink-brand hover:bg-ink-brand hover:text-surface active:bg-ink-brand active:text-surface md:hidden"
+	>
+		<Icon name="shield" size={20} />
+	</a>
+{/if}
 
 <!-- Desktop rail -->
 <nav
